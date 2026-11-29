@@ -24,6 +24,7 @@ header .dt input{width:auto;padding:4px 5px;margin:0 3px;text-align:center}
 .dots{display:flex;gap:2px}.dots i{width:7px;height:7px;border-radius:50%;background:#d5dbe2}.dots i.on{background:#2e9e6a}
 #main{overflow:auto;padding:14px}
 #sheets{transform-origin:top left;width:210mm;margin:0 auto}
+.blankhint{color:#999;font-size:11pt;text-align:center;padding-top:40mm}
 .sheet{width:210mm;min-height:297mm;background:#fff;padding:13mm 15mm 18mm;margin:0 auto 14px;position:relative;box-shadow:0 1px 6px #0003;font-size:12.5pt;line-height:1.55}
 .foot{position:absolute;bottom:9mm;left:0;right:0;text-align:center;font-size:9pt;color:#788}.foot i{margin:0 8px;font-style:normal}.foot b{font-size:12pt;font-weight:400;color:#345}
 .who{position:absolute;top:3mm;left:15mm;font-size:9pt;color:#c0392b}
@@ -82,6 +83,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 #q3Opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}#q3Opts button{font:inherit;font-size:16px;padding:9px 14px;border-radius:9px;border:1px solid #9ab;background:#fff;cursor:pointer}#q3Opts button b{color:var(--navy);margin-right:4px}#q3Opts button.on{background:#e4f5ec;border-color:#2e9e6a;font-weight:700}
 @media (max-width:1100px){#app{grid-template-columns:170px 1fr}#panel{grid-column:1/3;max-height:40vh}}
 @media print{
+ .blankhint{display:none!important}
  @page{size:A4;margin:0}
  body{background:#fff}#app,#modal{display:none!important}
  #printRoot{display:block}
@@ -183,7 +185,7 @@ header small{font-style:italic;color:#e8d9b0}
  <main id="main"><div id="sheets"></div></main>
  <aside id="panel">
   <h3>Ctrl+V 貼上辨識</h3><div id="status"></div>
-  <p class="hint">貼上圖片時，系統依圖上<b>姓名</b>自動對應清冊並切換長輩；沒有姓名的頁（第2頁）會跟同一次貼上、順序最近的有姓名頁面。第4頁固定預設「非常同意」；第2頁第 1～8 題預設「否」、第3頁居住情況預設「獨居」、教育程度預設「不識字」、病史預設「無」、自覺健康問題預設「無」（第5-1題在第5題答「是」時才出現）。第3、4頁的預設值（原住民身分、自行填寫、自覺健康狀況、滿意度）與第2頁預設「否」皆為據點作業規則，系統無法驗證是否符合每位長輩的實際回答，實際不同時請直接修改。辨識結果以 <b>黃底</b> 標示，請對照原圖確認後修改；出生年（4*）與身分證（Q22****）沿用清冊遮蔽格式，不被辨識結果覆蓋。</p>
+  <p class="hint">貼上圖片時，系統依圖上<b>姓名</b>自動對應清冊並切換長輩；沒有姓名的頁（第2頁）會跟同一次貼上、順序最近的有姓名頁面。第4頁後測固定預設「非常同意」並帶入評估日期，<b>前測則第4頁整頁留白（列印仍保留一張空白頁）</b>；第2頁第 1～8 題預設「否」、第3頁居住情況預設「獨居」、教育程度預設「不識字」、病史預設「無」、自覺健康問題預設「無」（第5-1題在第5題答「是」時才出現）。第3、4頁的預設值（原住民身分、自行填寫、自覺健康狀況、滿意度）與第2頁預設「否」皆為據點作業規則，系統無法驗證是否符合每位長輩的實際回答，實際不同時請直接修改。辨識結果以 <b>黃底</b> 標示，請對照原圖確認後修改；出生年（4*）與身分證（Q22****）沿用清冊遮蔽格式，不被辨識結果覆蓋。</p>
   <div id="missing"></div>
   <div id="log"></div>
  </aside>
@@ -417,6 +419,13 @@ let zoom = 0.85;
 let dateSet = { y: '', m: '', d: '' };   // 統一評估日期（民國）
 const DATEKEYS = ['evY', 'evM', 'evD', 'fiY', 'fiM', 'fiD', 'sdY', 'sdM', 'sdD'];
 const dateReady = () => dateSet.y && dateSet.m && dateSet.d;
+/* 前測：第4頁（滿意度、問卷填寫日期）一律留白；後測：預設「非常同意」並帶入評估日期 */
+const isPre = d => d.kind === 'pre';
+function normP4(d) {
+  if (isPre(d)) { d.s1 = ''; d.s2 = ''; d.sdY = ''; d.sdM = ''; d.sdD = ''; return; }
+  d.s1 = d.s1 || '5'; d.s2 = d.s2 || '5';
+  if (dateReady()) { d.sdY = dateSet.y; d.sdM = dateSet.m; d.sdD = dateSet.d; }
+}
 let G = { first: 'N', kind: 'pre', pY: '', pM: '', district: '', applied: false };   // 統一設定：第1次使用、填寫類別、前次評估日期
 const GKEYS = ['first', 'kind', 'prevY', 'prevM', 'district', 'area'];
 const DSUF = { '布袋': '鎮', '義竹': '鄉', '水上': '鄉', '民雄': '鄉' };
@@ -451,7 +460,7 @@ function load() {
     if (s && s.classNo) people.forEach(p => p.d.classNo = p.d.classNo || s.classNo);
     if (s && s.date) dateSet = s.date;
     if (s && s.g) G = Object.assign(G, s.g);
-    people.forEach(p => { p.d.bY = p.d.bY || p.bYhint; p.d.s1 = p.d.s1 || '5'; p.d.s2 = p.d.s2 || '5'; p.d.indig = p.d.indig || '2'; p.d.selfFill = p.d.selfFill || '2'; p.d.selfHealth = p.d.selfHealth || '2'; ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(k => { p.d[k] = p.d[k] || 'N'; }); p.d.live = p.d.live || '1'; p.d.edu = p.d.edu || '1'; if (!(p.d.hist || []).length) p.d.hist = ['1']; if (!(p.d.selfIssues || []).length) p.d.selfIssues = ['11']; });
+    people.forEach(p => { p.d.bY = p.d.bY || p.bYhint; normP4(p.d); p.d.indig = p.d.indig || '2'; p.d.selfFill = p.d.selfFill || '2'; p.d.selfHealth = p.d.selfHealth || '2'; ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].forEach(k => { p.d[k] = p.d[k] || 'N'; }); p.d.live = p.d.live || '1'; p.d.edu = p.d.edu || '1'; if (!(p.d.hist || []).length) p.d.hist = ['1']; if (!(p.d.selfIssues || []).length) p.d.selfIssues = ['11']; });
   } catch (e) { }
 }
 let saveTimer;
@@ -558,7 +567,8 @@ function renderPerson(p, idx, editable) {
   <p class="date"><b>問卷填寫日期：　民國 ${T('sdY', '14mm')} 年 ${T('sdM', '14mm')} 月 ${T('sdD', '14mm')} 日</b></p>
   <h2 class="thx">謝謝您的填寫與回饋</h2><p class="muted c">您的意見將協助我們持續優化課程與服務品質。</p>`;
 
-  return sheet(1, p1) + sheet(2, p2) + sheet(3, p3) + sheet(4, p4);
+  const blank4 = `<section class="sheet blank" data-pg="4" data-p="${idx}"><div class="blankhint">第 4 頁（前測）：整頁留白，列印時保留一張空白頁</div></section>`;
+  return sheet(1, p1) + sheet(2, p2) + sheet(3, p3) + (isPre(d) ? blank4 : sheet(4, p4));
 }
 
 /* ===== 介面 ===== */
@@ -575,7 +585,7 @@ function missingOf(d) {
   chk(3, v('kind'), '填寫類別'); chk(3, v('classNo'), '開班編號'); chk(3, v('bY') && v('bM') && v('bD'), '生日'); chk(3, v('phone'), '連絡電話');
   chk(3, idOk, '身分證字號'); chk(3, v('indig'), '原住民身分'); chk(3, v('live'), '居住情況'); chk(3, v('selfFill'), '自行填寫'); chk(3, v('edu'), '教育程度');
   chk(3, (d.hist || []).length > 0, '病史'); chk(3, (d.selfIssues || []).length > 0, '自覺健康問題'); chk(3, v('selfHealth'), '自覺健康狀況'); chk(3, dateOk('fiY', 'fiM', 'fiD'), '填寫日期');
-  chk(4, v('classNo'), '開班編號'); chk(4, idOk, '身分證字號'); chk(4, v('s1') && v('s2'), '滿意度'); chk(4, dateOk('sdY', 'sdM', 'sdD'), '問卷填寫日期');
+  chk(4, v('classNo'), '開班編號'); chk(4, idOk, '身分證字號'); if (!isPre(d)) { chk(4, v('s1') && v('s2'), '滿意度'); chk(4, dateOk('sdY', 'sdM', 'sdD'), '問卷填寫日期'); }
   return m;
 }
 const isInc = i => !!people[i] && !people[i].d.skip;
@@ -626,6 +636,7 @@ document.addEventListener('click', e => {
     else if (t === 'b') p.d[k] = !p.d[k];
     else { const a = p.d[k] || (p.d[k] = []); const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }
     if (p.d._o) delete p.d._o[k];
+    if (k === 'kind') normP4(p.d);
     touch(p, c.closest('.sheet').dataset.pg);
     // 性別、姓名等共用欄位：同步其他頁
     renderSheets(); save(); return;
@@ -740,6 +751,7 @@ function apply(en, res) {
   const p = people[en.person]; const keys = Object.keys(res.fields);
   const skip = k => k === 'name' || ['bY', 'bM', 'bD', 'idno'].includes(k) || k[0] === '_' || (dateReady() && DATEKEYS.includes(k)) || (en.page === 4 && (k === 's1' || k === 's2')) || GKEYS.includes(k) && gLocked(k) || (en.page === 3 && (k === 'indig' || k === 'selfFill' || k === 'selfHealth'));
   keys.forEach(k => { if (skip(k)) return; p.d[k] = res.fields[k]; (p.d._o = p.d._o || {})[k] = 1; });
+  if (isPre(p.d)) { p.d.s1 = ''; p.d.s2 = ''; p.d.sdY = ''; p.d.sdM = ''; p.d.sdD = ''; }
   touch(p, en.page);
   sources[en.person] = sources[en.person] || {}; sources[en.person][en.page] = en.url;
   en.state = 'ok'; en.named = !!res.fields.name;
@@ -782,7 +794,7 @@ function applyDate() {
   if (anyDate && !dateReady()) { alert('評估日期請填入完整的民國年、月、日'); return; }
   if (!anyDate && !G.first && !G.kind && !G.pY && !G.pM && !G.district) { alert('請先設定要套入的內容'); return; }
   const parts = [];
-  if (dateReady()) parts.push(`評估日期 民國${dateSet.y}年${dateSet.m}月${dateSet.d}日（第2頁評估日期、第3頁填寫日期、第4頁問卷填寫日期）`);
+  if (dateReady()) parts.push(`評估日期 民國${dateSet.y}年${dateSet.m}月${dateSet.d}日（第2頁評估日期、第3頁填寫日期；第4頁問卷填寫日期僅後測帶入，前測留白）`);
   if (G.first) parts.push('第1次使用本量表評估：' + (G.first === 'Y' ? '是' : '否'));
   if (G.pY || G.pM) parts.push(`前次評估日期：${G.pY || '__'}年${G.pM || '__'}月`);
   if (G.district) parts.push('（鄉）鎮市區：' + G.district + '（第1頁）、現居區域：' + G.district + (DSUF[G.district] || '') + '（第3頁）');
@@ -793,6 +805,7 @@ function applyDate() {
   people.filter(p => !p.d.skip).forEach(p => {
     if (dateReady()) DATEKEYS.forEach((k, i) => { p.d[k] = [dateSet.y, dateSet.m, dateSet.d][i % 3]; if (p.d._o) delete p.d._o[k]; });
     GKEYS.forEach(k => { if (gVal(k)) { p.d[k] = gVal(k); if (p.d._o) delete p.d._o[k]; } });
+    normP4(p.d);
   });
   save(); renderSheets();
 }
