@@ -65,7 +65,9 @@ input.tf:focus{outline:2px solid #4a90d9;background:#fff}
 #modal img{display:block;margin:0 auto;max-width:100%}#modal pre{display:none;background:#fff;padding:14px;white-space:pre-wrap;max-width:800px;margin:0 auto}
 #modal.txt img{display:none}#modal.txt pre{display:block}
 #printRoot{display:none}.empty{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:60px 30px;text-align:center;color:#556;font-size:16px;margin:40px auto;width:min(560px,90%)}#site{cursor:pointer;font-size:13px;background:#ffffff26;border-radius:6px;padding:3px 8px}
-.bx{display:inline}.eval .bx{font-size:1.7em;line-height:1;vertical-align:-0.14em}
+.bx{display:inline-block;position:relative;width:.95em;height:.95em;border:1.6px solid #1b2530;box-sizing:border-box;vertical-align:-.12em;margin-right:.5em;background:#fff}
+.bx.on::after{content:"";position:absolute;left:50%;top:50%;width:.7em;height:1.5em;margin:-.75em 0 0 -.35em;border-right:.22em solid #0b2a6b;border-bottom:.22em solid #0b2a6b;transform:translate(.4em,-.42em) rotate(45deg);pointer-events:none}
+.eval .bx{font-size:1.45em;margin-right:.8em}.eval .cb{margin-right:.5em}.eval .bx.on{margin-right:1.05em}
 #missing{font-size:12.5px;background:#fff6e5;border:1px solid #f0d49a;border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.6}#missing .okk{color:#1f7a4d}
 header input[type=month],header input[type=date]{padding:5px 7px;border:0;border-radius:5px;font:inherit;font-size:14px}header small{font-size:12px;margin-left:4px;opacity:.95}
 header select{padding:4px;border:0;border-radius:5px;font:inherit}
@@ -85,7 +87,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 @media print{
  .blankhint{display:none!important}
  @page{size:A4;margin:0}
- body{background:#fff}#app,#modal{display:none!important}
+ html,body{background:#fff!important}#app,#modal{display:none!important}
  #printRoot{display:block}
  #printRoot .sheet{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page}
  .ocr,.warn{background:none!important}
@@ -177,6 +179,7 @@ header small{font-style:italic;color:#e8d9b0}
   <button class="qk" id="q3Btn" title="居住情況、教育程度、病史、自覺健康問題，按數字選取">⌨ 第3頁快速輸入<small>按數字選取</small></button>
   <button class="pk" id="pOne">🖨 列印／存 PDF（本位 4 頁）</button>
   <button class="pk" id="pAll">列印全部</button>
+  <label class="dt" style="font-size:13px"><input type="checkbox" id="skip4"> 前測的空白第4頁不輸出（單面列印省紙；雙面列印請勿勾選）</label>
   <button id="csv">匯出 CSV</button><button id="jsonOut">備份 JSON</button>
   <label class="btn">還原備份<input type="file" id="jsonIn" accept=".json" hidden></label>
   <button id="reset">重設</button>
@@ -481,9 +484,9 @@ function renderPerson(p, idx, editable) {
   const T = (k, w, ph) => editable
     ? `<input class="tf${cls(k)}" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(ph || '')}" style="width:${w}">`
     : `<span class="tf" style="width:${w}">${esc(d[k])}</span>`;
-  const C = (k, v, label) => { const on = d[k] === v; return `<span class="cb${on ? ' on' : ''}${d._o && d._o[k] ? ' ocr' : ''}" data-k="${k}" data-v="${v}" data-t="s"><span class="bx">${on ? '☑' : '☐'}</span>${label}</span>`; };
-  const M = (k, v, label) => { const on = (d[k] || []).includes(v); return `<span class="cb${on ? ' on' : ''}${d._o && d._o[k] ? ' ocr' : ''}" data-k="${k}" data-v="${v}" data-t="m"><span class="bx">${on ? '☑' : '☐'}</span>${label}</span>`; };
-  const B = (k, label) => { const on = !!d[k]; return `<span class="cb${on ? ' on' : ''}" data-k="${k}" data-t="b"><span class="bx">${on ? '☑' : '☐'}</span>${label}</span>`; };
+  const C = (k, v, label) => { const on = d[k] === v; return `<span class="cb${on ? ' on' : ''}${d._o && d._o[k] ? ' ocr' : ''}" data-k="${k}" data-v="${v}" data-t="s"><span class="bx${on ? ' on' : ''}"></span>${label}</span>`; };
+  const M = (k, v, label) => { const on = (d[k] || []).includes(v); return `<span class="cb${on ? ' on' : ''}${d._o && d._o[k] ? ' ocr' : ''}" data-k="${k}" data-v="${v}" data-t="m"><span class="bx${on ? ' on' : ''}"></span>${label}</span>`; };
+  const B = (k, label) => { const on = !!d[k]; return `<span class="cb${on ? ' on' : ''}" data-k="${k}" data-t="b"><span class="bx${on ? ' on' : ''}"></span>${label}</span>`; };
   const YN = k => `<span class="yn">${C(k, 'Y', '是')} ${C(k, 'N', '否')}</span>`;
   const foot = n => `<div class="foot">延緩長輩前後測資料底稿｜請以黑色或深藍色筆填寫 <i>|</i> <b>${n}</b></div>`;
   const sheet = (n, body) => `<section class="sheet" data-pg="${n}" data-p="${idx}">${body}${foot(n)}</section>`;
@@ -649,7 +652,16 @@ document.addEventListener('click', e => {
 /* ===== 列印 / 匯出 ===== */
 function printIdx(list) {
   if (!people.length) return;
-  $('#printRoot').innerHTML = list.map(i => renderPerson(people[i], i, false)).join('');
+  const skip4 = !!($('#skip4') && $('#skip4').checked);
+  let html = '', n = 0; const ranges = [];
+  list.forEach(i => {
+    let h = renderPerson(people[i], i, false);
+    const keep = !(skip4 && isPre(people[i].d));
+    if (!keep) h = h.replace(/<section class="sheet blank"[\s\S]*?<\/section>/, '');
+    const c = keep ? 4 : 3; ranges.push(n + 1 === n + c ? '' + (n + 1) : (n + 1) + '-' + (n + c)); n += c; html += h;
+  });
+  $('#printRoot').innerHTML = html;
+  if (skip4 && list.length > 1) console.log('實際頁數 ' + n);
   setTimeout(() => window.print(), 100);
 }
 function dl(name, text, type) {
