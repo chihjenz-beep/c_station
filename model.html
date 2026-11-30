@@ -462,7 +462,6 @@ const dateReady = () => dateSet.y && dateSet.m && dateSet.d;
 /* 前測：第4頁（滿意度、問卷填寫日期）一律留白；後測：預設「非常同意」並帶入評估日期 */
 const isPre = d => d.kind === 'pre';
 function normP4(d) {
-  if (d._fk === 'pre' && d.kind === 'post') delete d.fu;   // 前測複評過者：後測保留複評需求，結果重設為預設（需重測）
   if (d.kind) d._fk = d.kind;
   if (isPre(d)) { d.s1 = ''; d.s2 = ''; d.sdY = ''; d.sdM = ''; d.sdD = ''; return; }
   d.s1 = d.s1 || '5'; d.s2 = d.s2 || '5';
