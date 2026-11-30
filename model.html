@@ -84,6 +84,34 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 .qbar{display:flex;gap:6px;justify-content:center;margin-bottom:12px}.qbar i{width:34px;height:8px;border-radius:4px;background:#d5dbe2}.qbar i.y{background:#2e9e6a}.qbar i.cur{outline:2px solid var(--navy);outline-offset:2px}
 #q3Opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}#q3Opts button{font:inherit;font-size:16px;padding:9px 14px;border-radius:9px;border:1px solid #9ab;background:#fff;cursor:pointer}#q3Opts button b{color:var(--navy);margin-right:4px}#q3Opts button.on{background:#e4f5ec;border-color:#2e9e6a;font-weight:700}
 @media (max-width:1100px){#app{grid-template-columns:170px 1fr}#panel{grid-column:1/3;max-height:40vh}}
+
+#fu{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center}#fu.open{display:flex}
+#fu .fc{background:#fff;width:min(1180px,96vw);height:94vh;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#fu .fbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#163d2f;color:#fff;font-size:16px}#fu .fbar .sp{flex:1}#fu .fbar button{font:inherit;padding:8px 16px;border-radius:8px;border:0;cursor:pointer}
+#fu .fbody{flex:1;display:flex;min-height:0}#fu .fside{width:250px;border-right:1px solid #ddd;padding:10px;overflow:auto;font-size:15px}
+#fu .fsc label{display:block;font-size:18px;padding:6px 0;cursor:pointer}#fu .fsc input{width:20px;height:20px;vertical-align:-3px}
+#fu .fpk{margin:10px 0 4px}#fu .fpk button{margin-left:6px;font:inherit;font-size:13px;padding:3px 8px}
+#fuList{list-style:none;margin:0;padding:0}#fuList li{padding:6px 6px;border-radius:6px;cursor:pointer;font-size:16px}#fuList li.v{background:#e4f0ea}#fuList input{width:18px;height:18px;vertical-align:-3px}
+#fu .fprevw{flex:1;overflow:auto;background:#d9d4c4;padding:10px}#fuPrev{zoom:.7}#fuPrev .sheet{margin:0 auto 14px}
+.fo{cursor:pointer}.fo.on{font-weight:700}
+.padblank{page-break-after:always}
+.qs,.fus{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000}
+.qt{font-size:21pt;text-align:center;margin:2mm 0 4mm}.qh2{font-size:12pt;margin:3mm 0 1mm}
+.qtb,.ftb{width:100%;border-collapse:collapse;font-size:11.5pt}.qtb th,.qtb td,.ftb th,.ftb td{border:1.5px solid #000;padding:2.5mm 3mm;vertical-align:top;line-height:1.6}
+.qtb th{text-align:center;font-weight:700}.qn{width:16mm;text-align:center;vertical-align:middle!important}.qa{width:19mm;text-align:left;white-space:nowrap}.qtb small{font-size:10.5pt}
+.qo{display:inline-block;margin-right:7mm;white-space:nowrap}.qg{line-height:2.2;margin:1mm 0}.ql{margin:1.5mm 0}.qtb ul{margin:1mm 0 0;padding-left:6mm}.qtb li{margin-bottom:1mm}
+.fuid{text-align:right;font-size:10.5pt;margin-bottom:2mm}.ft{font-size:20pt;text-align:center;margin:1mm 0 4mm;line-height:1.35}.ft span{font-size:17pt}
+.ftb .fh th{text-align:center;background:none}.sp td{padding:1.5mm 3mm}.sp td.l{width:55%}.sp td.sc,.sp td.ctr{text-align:center;vertical-align:middle;font-size:13pt}
+.sp .fo{display:block;margin:1mm 0}.sp svg{vertical-align:middle;margin-left:4mm}.fnote{margin-top:6mm;font-size:12pt;padding-left:5mm;line-height:2}
+.ci{display:inline-block;min-width:1.5em;text-align:center;border:1.6px solid transparent;border-radius:50%;line-height:1.35}.ci.on{border-color:#000}
+.mn{text-align:left;font-size:20pt}.mn b{font-size:22pt;margin-left:16mm}.mh td{padding:1mm 3mm;font-size:10.5pt}.mi{margin:2mm 0 1mm;font-size:10.5pt}.mt{background:none;border:1.5px solid #000;padding:1mm 3mm;font-size:13pt;font-weight:700}
+.mn2 td{padding:.8mm 3mm;line-height:1.35;font-size:10.5pt}.mn2 .mq{width:88%}.mn2 .mq>b:first-child{display:block}.ms .mq>b:first-child{display:inline}.mn2 .fo{display:block;padding-left:4mm}.msc{text-align:center;vertical-align:bottom!important}
+.sq{display:inline-block;width:8mm;height:8mm;border:1.5px solid #000;text-align:center;font-weight:700;font-size:13pt;line-height:7mm;margin-left:1mm}
+.mc{text-align:center;font-size:10pt;margin:1mm 0;line-height:1.35}.big{font-size:14pt;font-weight:700}.mr{margin:.5mm 0 .5mm 4mm}.ms .mq{width:70%}.mref{font-size:7pt;margin-top:2mm;line-height:1.3}
+.mm td,.mm th{padding:.4mm 2mm;font-size:10.5pt;line-height:1.35}.mm .mc3{width:10mm;text-align:center;padding:.4mm 0}.mm .mno{display:inline-block;width:9mm}.mm .mtx{padding-left:2mm}.mm .ans{font-style:normal;font-weight:700;color:#0b2a6b}
+.mm .mfig{text-align:center;padding:2mm}.mm .mtot{text-align:center;font-weight:700}.fref{font-size:10pt;margin-top:3mm}.mm .ci{min-width:1.6em}
+.fus{padding-top:11mm}.fus h1{font-weight:700}
+@media print{#fu{display:none!important}#printRoot .ci:not(.on){border-color:transparent!important}#printRoot .ci.on{border-color:#000!important}#printRoot .mm .ans{color:#000!important}#printRoot .qs,#printRoot .fus{padding-top:11mm}#printRoot .qtb th,#printRoot .qtb td,#printRoot .ftb th,#printRoot .ftb td,#printRoot .sq{border-color:#000!important}}
 @media print{
  .blankhint{display:none!important}
  @page{size:A4;margin:0}
@@ -179,7 +207,8 @@ header small{font-style:italic;color:#e8d9b0}
   <button class="qk" id="q3Btn" title="居住情況、教育程度、病史、自覺健康問題，按數字選取">⌨ 第3頁快速輸入<small>按數字選取</small></button>
   <button class="pk" id="pOne">🖨 列印／存 PDF（本位 4 頁）</button>
   <button class="pk" id="pAll">列印全部</button>
-  <label class="dt" style="font-size:13px"><input type="checkbox" id="skip4"> 前測的空白第4頁不輸出（單面列印省紙；雙面列印請勿勾選）</label>
+  <button class="pk" id="fuBtn">🩺 複評（SPPB／MNA／MMSE）</button>
+  <label class="dt" style="font-size:13px"><input type="checkbox" id="skip4"> 前測的空白第4頁不輸出（每位長輩頁數仍會自動補成雙數）</label>
   <button id="csv">匯出 CSV</button><button id="jsonOut">備份 JSON</button>
   <label class="btn">還原備份<input type="file" id="jsonIn" accept=".json" hidden></label>
   <button id="reset">重設</button>
@@ -202,6 +231,10 @@ header small{font-style:italic;color:#e8d9b0}
  <div class="qh">鍵盤：按選項前的<b>數字／字母</b>選取（複選再按一次取消）　<b>Enter</b>＝下一步　<b>Backspace</b>＝上一步　<b>Esc</b>＝離開</div>
  <div class="qb"><button id="q3Back">← 上一步</button><button id="q3Next">下一步 →</button><button id="q3X">離開</button></div></div></div>
 <div id="printRoot"></div>
+<div id="fu"><div class="fc"><div class="fbar"><b>複評</b>　<span id="fuInfo"></span><span class="sp"></span><button id="fuPrint" class="pk">🖨 列印所選</button><button id="fuClose">關閉</button></div>
+ <div class="fbody"><div class="fside"><div class="fsc" id="fuScales"><b>量表：</b><label><input type="checkbox" value="sppb"> SPPB</label><label><input type="checkbox" value="mna"> MNA</label><label><input type="checkbox" value="mmse"> MMSE</label></div>
+  <div class="fpk"><b>學員：</b><button id="fuAll">全選</button><button id="fuNone">全不選</button></div><ul id="fuList"></ul></div>
+  <div class="fprevw"><div id="fuPrev"></div></div></div></div></div>
 <div id="modal"><img><pre></pre></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -650,18 +683,24 @@ document.addEventListener('click', e => {
 });
 
 /* ===== 列印 / 匯出 ===== */
+const PADPAGE = '<section class="sheet padblank"></section>';
+function fuPagesOf(i) { const sc = (people[i].d.fuSel || []).filter(k => FU_SCALES[k]); return sc.length ? sc.map(k => FU_SCALES[k][1](people[i], i)) : []; }
 function printIdx(list) {
   if (!people.length) return;
   const skip4 = !!($('#skip4') && $('#skip4').checked);
-  let html = '', n = 0; const ranges = [];
+  let html = '', n = 0; let pads = 0, fus = 0;
   list.forEach(i => {
     let h = renderPerson(people[i], i, false);
     const keep = !(skip4 && isPre(people[i].d));
     if (!keep) h = h.replace(/<section class="sheet blank"[\s\S]*?<\/section>/, '');
-    const c = keep ? 4 : 3; ranges.push(n + 1 === n + c ? '' + (n + 1) : (n + 1) + '-' + (n + c)); n += c; html += h;
+    const fp = fuPagesOf(i); fus += fp.length;
+    let c = (keep ? 4 : 3) + fp.length;
+    html += h + fp.join('');
+    if (c % 2) { html += PADPAGE; c++; pads++; }   // 每位長輩（含複評）維持雙數頁，雙面列印才不會與下一位錯位
+    n += c;
   });
+  if (list.some(i => people[i].d.kind === 'post')) { html += qualityPages(); n += 2; }
   $('#printRoot').innerHTML = html;
-  if (skip4 && list.length > 1) console.log('實際頁數 ' + n);
   setTimeout(() => window.print(), 100);
 }
 function dl(name, text, type) {
@@ -1109,5 +1148,165 @@ $('#dPick').addEventListener('input', e => {
   $('#dY').dispatchEvent(new Event('input')); syncPick();
 });
 syncPick();
+
+</script>
+<script>
+/* ===== 方案品質指標（後測附在整份 PDF 最後）＋ 複評（SPPB／MNA／MMSE） ===== */
+const qbx = (on, label) => `<span class="qo"><span class="bx${on ? ' on' : ''}"></span>${label || ''}</span>`;
+const qyn = () => `<td class="qa">${qbx(true, '是')}<br>${qbx(false, '否')}</td>`;
+function qualityPages() {
+  const row = (no, body) => `<tr><th class="qn">${no}</th><td>${body}</td>${qyn()}</tr>`;
+  const p1 = `<section class="sheet qs"><h1 class="qt">預防及延緩失能照護服務方案品質指標</h1>
+  <div class="qh2">一、基本資料</div>
+  <table class="qtb"><tr><th class="qn">題號</th><th>內容</th></tr>
+   <tr><th class="qn">1</th><td>方案適用對象（可複選）<br>
+    <div class="qg">${['健康長者', '衰弱長者', '輕度失能', '中度失能', '輕度失智', '中度失智', '其他'].map(s => qbx(true, s)).join('')}</div>
+    <small>＊說明：請選擇方案設計的主要對象</small></td></tr>
+   <tr><th class="qn">2</th><td>方案類別（可複選）<br>
+    <div class="qg">${['認知促進', '肌力強化', '營養管理', '生活功能', '社會參與', '口腔保健', '自主健康管理', '其他'].map(s => qbx(true, s)).join('')}</div>
+    <small>＊說明：方案面向為體適能者，可以勾選肌力強化。</small></td></tr></table>
+  <div class="qh2">二、結構面</div>
+  <table class="qtb"><tr><th class="qn">題號</th><th>內容</th><th class="qa">答項</th></tr>
+   ${row(3, '方案內容可融入長者健康之多元面向（包含認知、行動、營養、視力及聽力、情緒、用藥、生活功能、生活目標等）<br><small>＊說明 1：符合國際趨勢，方案雖有重點主題，但可於課程中帶入其他多元健康概念。<br>＊說明 2：不強制多元面向主題內容，惟方案成效評量包含多元面向之長者健康評估。</small>')}
+   ${row(4, '提供可洽詢之聯繫窗口（單位及聯繫人）與聯繫方式')}
+   ${row(5, '指導員之條件<ul><li>曾通過方案指導員資格。</li><li>配合中央政府機關政策，完成衛生福利部國民健康署或教育部體育署提供之基礎增能課程訓練。</li><li>建議可具備與方案面向（如：認知、肌力、生活功能、營養口牙及心理社會等）相符之專業背景。</li></ul>')}
+  </table></section>`;
+  const p2 = `<section class="sheet qs"><div class="qh2">三、過程面</div>
+  <table class="qtb"><tr><th class="qn">題號</th><th>內容</th><th class="qa">答項</th></tr>
+   ${row(6, '方案應用目標明確，符合參與長者的需求')}
+   ${row(7, '方案模組之教案架構與核心原理清楚，且有可操作的流程<br><small>＊說明：活動內容可依據教案架構與核心原理彈性調整。</small>')}
+   ${row(8, '活動設計安排，考量長者之參與度與互動性。<br><small>＊說明：不僅是課堂講授方式、以長者實際操作為主</small>')}
+   ${row(9, '建立課前及課後長者功能評估機制，並依照課前評估結果（長者程度）進行課程調整。<br><small>＊說明：建議長者參加一課程方案，至少需完成一次前測（課程執行前二週內到課程開始第一週）及後測（12週課程之最後一週到課程結束後二週內），有必要可另安排追蹤測驗。</small>')}
+   ${row(10, '利用各種多元方式獲得相關人員之回饋(滿意度、課程討論)，調整課程內容<br><small>＊說明：「相關人員」可包含參與課程之長者、帶領師資、社區據點工作人員等。</small>')}
+   ${row(11, '提供安全防護措施指引（例如：環境安全提示、預防跌倒、運動傷害等不良反應出現之措施）、感控防疫措施指引與緊急意外事件處理流程')}
+   ${row(12, '提供方案品質管控機制(例如:定期與指導員討論或進行回訓，瞭解長者參與之過程及成效等)')}
+  </table>
+  <div class="qh2">四、結果面</div>
+  <table class="qtb"><tr><th class="qn">題號</th><th>內容</th><th class="qa">答項</th></tr>
+   ${row(13, '執行成效評估與分析<div class="ql">' + qbx(true, 'A.ICOPE 自評，以及肌力、營養或認知異常面向複評(肌力:SPPB、營養: MNA)') + '</div><div class="ql">' + qbx(true, 'B.方案成效評估（可依 ICOPE 評估結果異常面向選用對應項）') + '</div><div class="ql">' + qbx(false, 'C.其他，方案開發者增加之評估：<u>　　　　　　　　　</u>') + '</div>')}
+  </table></section>`;
+  return p1 + p2;
+}
+
+/* ---- 複評資料 ---- */
+const MMSE_ROWS = [
+  [1, '1)', '今年是那一年？'], [2, '2)', '現在是什麼季節？'], [3, '3)', '今天是幾號？'], [4, '4)', '今天是禮拜幾？'], [5, '5)', '現在是那一個月份？'],
+  [6, '6)', '我們現在是在那一個省？'], [7, '7)', '我們現在是在那一個縣、市？'], [8, '8)', '這裡屬於哪一個區或是鄉鎮？'], [9, '9)', '這個社區單位(醫院、診所）的名稱？'], [10, '10)', '現在我們是在幾樓？'],
+  [11, '11)', '藍色　　<b><i>請重複這三個名稱，按第一次複述結果計分，</i></b>'], [12, '', '悲傷　　<b><i>最多只能重複練習三次；練習次數：</i></b><u>　　　　　</u>'], [13, '', '火車'],
+  [0, '12)', '請從100開始連續減7，一直減7直到我說停為止。<b><i>(每減對一次得一分)</i></b>'],
+  [0, '', '93<u>　<span class="ans">93</span>　</u>; 86<u>　<span class="ans">86</span>　</u>; 79<u>　<span class="ans">79</span>　</u>; 72<u>　<span class="ans">72</span>　</u>; 65<u>　<span class="ans">65</span>　</u>;'],
+  [14, '13)', '藍色 <b><i>(約五分鐘以後,請說出剛才請你記住的三樣東西,每對一項得一分,不論順序)</i></b>'], [15, '14)', '悲傷'], [16, '15)', '火車'],
+  [17, '16)', '（拿出手錶）這是什麼？<u>　　　　　</u>'], [18, '17)', '（拿出鉛筆）這是什麼？<u>　　　　　</u>'], [19, '18)', '請跟我唸一句話 『白紙真正寫黑字』'], [20, '19)', '請唸一遍並做做看 『請閉上眼睛』'],
+  [21, '20)', '請用左/右手（非利手）拿這張紙 <b><i>(三步驟指令,每對一步驟得一分)</i></b>'], [22, '', '把它折成對半'], [23, '', '然後置於大腿上面'],
+  [24, '21)', '請在紙上寫一句語意完整的句子。(含主詞動詞且語意完整的句子）'],
+  [25, '22)', '這裡有一個圖形，請在旁邊畫出一個相同的圖形。(兩五邊形,交一四邊形,有兩交點,則給分)']
+];
+function fuOf(d) {
+  const f = d.fu = d.fu || {};
+  f.sppb = Object.assign({ a: 0, b: 0, c: 0, w: 0, ch: 0 }, f.sppb || {});
+  f.mna = Object.assign({ A: 0, B: 0, C: 0, D: 0, E: 0, F1: 0, F2: null }, f.mna || {});
+  f.mmse = f.mmse || {}; for (let i = 1; i <= 25; i++) if (f.mmse[i] === undefined) f.mmse[i] = 1;
+  return f;
+}
+const fuTot = {
+  sppb: s => s.a + s.b + s.c + s.w + s.ch,
+  mna: m => m.A + m.B + m.C + m.D + m.E + (m.F1 != null ? m.F1 : (m.F2 || 0)),
+  mmse: m => 5 + Object.keys(m).filter(k => m[k] === 1).length
+};
+const fuDate = () => dateReady() ? `民國${dateSet.y}年${dateSet.m}月${dateSet.d}日` : '';
+const fuId = p => `<div class="fuid">姓名：<b>${esc(p.d.name)}</b>　性別：${p.d.gender === 'M' ? '男' : p.d.gender === 'F' ? '女' : ''}　評估日期：${fuDate() || '＿＿＿＿＿＿'}</div>`;
+function fuO(idx, k, v, inner, on, block) { return `<${block ? 'div' : 'span'} class="fo${on ? ' on' : ''}" data-i="${idx}" data-k="${k}" data-v="${v}">${inner}</${block ? 'div' : 'span'}>`; }
+function renderSPPB(p, idx) {
+  const s = fuOf(p.d).sppb, tot = fuTot.sppb(s);
+  const O = (k, v, label) => fuO(idx, 'sppb.' + k, v, `<span class="bx${s[k] === v ? ' on' : ''}"></span>${label}`, s[k] === v, true);
+  const foot = (w, h, kind) => `<svg width="${w}" height="${h}" viewBox="0 0 60 70"><g fill="#111">${kind === 0 ? '<ellipse cx="17" cy="25" rx="9" ry="16"/><ellipse cx="43" cy="25" rx="9" ry="16"/><ellipse cx="17" cy="55" rx="6" ry="7"/><ellipse cx="43" cy="55" rx="6" ry="7"/>' : kind === 1 ? '<ellipse cx="38" cy="20" rx="9" ry="15"/><ellipse cx="22" cy="48" rx="9" ry="15"/>' : '<ellipse cx="30" cy="16" rx="9" ry="14"/><ellipse cx="30" cy="48" rx="9" ry="14"/>'}</g></svg>`;
+  return `<section class="sheet fus" data-pg="sppb">${fuId(p)}<h1 class="ft">簡易身體表現功能量表<br><span>SHORT PHYSICAL PERFORMANCE BATTERY (SPPB)</span></h1>
+  <table class="ftb sp"><tr class="fh"><th>評分內容</th><th>得分</th></tr>
+  <tr><td colspan="2"><b>1.平衡測試：腳用三種不同站法，每種站立10秒。使用三個位置的分數總和。</b></td></tr>
+  <tr><td class="l">A.並排站立<br>　(Side-by-side stand) ${foot(34, 40, 0)}</td><td>${O('a', 1, '1分：保持10秒')}${O('a', 0, '0分：少於10秒')}</td></tr>
+  <tr><td class="l">B.半並排站立<br>　(Semi-tandem stand) ${foot(34, 40, 1)}</td><td>${O('b', 1, '1分：保持10秒')}${O('b', 0, '0分：少於10秒')}</td></tr>
+  <tr><td class="l">C.直線站立<br>　(Tandem stand) ${foot(34, 40, 2)}</td><td>${O('c', 2, '2分：保持10秒')}${O('c', 1, '1分：保持3-9.99秒')}${O('c', 0, '0分：保持&lt;3秒')}</td></tr>
+  <tr><td class="ctr">三個位置分數加總</td><td class="sc">${s.a + s.b + s.c}</td></tr>
+  <tr><td class="l"><b>2. 步行速度測試：測量走四公尺的時間</b></td><td>${[[4, '4分：&lt;4.82秒'], [3, '3分：4.82–6.20秒'], [2, '2分：6.21–8.70秒'], [1, '1分：&gt; 8.70秒'], [0, '0分：無法完成']].map(([v, l]) => O('w', v, l)).join('')}</td></tr>
+  <tr><td class="l"><b>3.椅子起站測試：連續起立坐下五次的時間</b></td><td>${[[4, '4分：&lt;11.19秒'], [3, '3分：11.2 – 13.69秒'], [2, '2分：13.7 – 16.69秒'], [1, '1分：16.7 – 59.9秒'], [0, '0分：&gt; 60秒或無法完成']].map(([v, l]) => O('ch', v, l)).join('')}</td></tr>
+  <tr><td class="ctr"><b>總分</b></td><td class="sc"><b>${tot}</b></td></tr></table>
+  <div class="fnote"><b>• 總分說明</b><div>${qbx(tot >= 10, '10-12分：行動能力正常')}</div><div>${qbx(tot < 10, '0-9分：行動能力障礙')}</div></div></section>`;
+}
+function renderMNA(p, idx) {
+  const m = fuOf(p.d).mna, tot = fuTot.mna(m);
+  const Q = (k, title, opts, hasF2) => {
+    const val = (k === 'F2') ? m.F2 : m[k];
+    return `<tr><td class="mq"><b>${title}</b>${opts.map(([v, l]) => fuO(idx, 'mna.' + k, v, `<span class="ci${val === v ? ' on' : ''}">${v}</span> = ${l}`, val === v, true)).join('')}</td><td class="msc"><span class="sq">${val == null ? '' : val}</span></td></tr>`;
+  };
+  const cat = tot >= 12 ? 0 : tot >= 8 ? 1 : 2;
+  const [t1, t2] = [String(tot).padStart(2, ' ').slice(0, 1).trim(), String(tot).slice(-1)];
+  return `<section class="sheet fus" data-pg="mna"><h1 class="ft mn">Mini Nutritional Assessment　<b>MNA®</b></h1>
+  <table class="ftb mh"><tr><td>姓名：<b>${esc(p.d.name)}</b></td><td>性別：${p.d.gender === 'M' ? '男' : p.d.gender === 'F' ? '女' : ''}</td></tr><tr><td>年齡：　　　　　體重, 公斤, kg：　　　　</td><td>身高,公分, cm：　　　　　日期：${fuDate()}</td></tr></table>
+  <p class="mi">請於方格內填上適當的分數，將分數加總以得出最後篩選分數。</p>
+  <div class="mt">篩選</div>
+  <table class="ftb mn2">
+   ${Q('A', 'A　過去三個月內有沒有因為食慾不振、消化問題、咀嚼或吞嚥困難而減少食量?', [[0, '食量嚴重減少'], [1, '食量中度減少'], [2, '食量沒有改變']])}
+   ${Q('B', 'B　過去三個月內體重下降的情況', [[0, '體重下降大於3公斤(6.6磅)'], [1, '不知道'], [2, '體重下降1-3公斤(2.2-6.6磅)'], [3, '體重沒有下降']])}
+   ${Q('C', 'C　活動能力', [[0, '需長期臥床或坐輪椅'], [1, '可以下床或離開輪椅，但不能外出'], [2, '可以外出']])}
+   ${Q('D', 'D　過去三個月內有沒有受到心理創傷或患上急性疾病?', [[0, '有'], [2, '沒有']])}
+   ${Q('E', 'E　精神心理問題', [[0, '嚴重痴呆或抑鬱'], [1, '輕度痴呆'], [2, '沒有精神心理問題']])}
+   ${Q('F1', 'F1　身體質量指數(BMI) (公斤/ 米², kg/m²)', [[0, 'BMI 低於 19'], [1, 'BMI 19至低於21'], [2, 'BMI 21至低於23'], [3, 'BMI 相等或大於 23']])}
+  </table>
+  <p class="mc">如不能取得身體質量指數(BMI)，請以問題F2代替F1。<br>如已完成問題F1，請不要回答問題F2。</p>
+  <table class="ftb mn2">${Q('F2', 'F2　小腿圍 (CC) (公分, cm)', [[0, 'CC 低於 31'], [3, 'CC 相等或大於 31']])}</table>
+  <table class="ftb mn2 ms"><tr><td class="mq"><span class="big">篩選分數</span>　　(最高<b>14</b>分)
+   ${[['12-14分：', '正常營養狀況'], ['8-11分：', '有營養不良的風險'], ['0-7分：', '營養不良']].map(([a, b], i) => `<div class="mr">${qbx(cat === i, '')}<b>${a}</b>　${b}</div>`).join('')}</td>
+   <td class="msc"><span class="sq">${t1}</span><span class="sq">${t2}</span></td></tr></table>
+  <p class="mref">Ref. Vellas B, Villars H, Abellan G, et al. Overview of the MNA® - Its History and Challenges. J Nutr Health Aging 2006;10:456-465. ／ Kaiser MJ, et al. J Nutr Health Aging 2009; 13:782-788. ® Société des Produits Nestlé, S.A., Vevey, Switzerland, Trademark Owners © Nestlé, 1994, Revision 2009.</p></section>`;
+}
+function renderMMSE(p, idx) {
+  const m = fuOf(p.d).mmse, tot = fuTot.mmse(m);
+  const rows = MMSE_ROWS.map(([k, no, txt]) => {
+    const cell = v => k ? `<td class="mc3">${fuO(idx, 'mmse.' + k, v, `<span class="ci${m[k] === v ? ' on' : ''}">${v}</span>`, m[k] === v, false)}</td>` : '<td class="mc3"></td>';
+    return `<tr>${cell(0)}${cell(1)}${cell(9)}<td class="mtx"><span class="mno">${no}</span>${txt}</td></tr>`;
+  }).join('');
+  return `<section class="sheet fus" data-pg="mmse">${fuId(p)}<h1 class="ft">簡易智能狀態測驗<br><span>Mini-Mental Status Examination (MMSE)</span></h1>
+  <table class="ftb mm"><tr class="fh"><th class="mc3">錯誤</th><th class="mc3">正確</th><th class="mc3">不明</th><th></th></tr>${rows}
+  <tr><td colspan="4" class="mfig"><svg width="230" height="70" viewBox="0 0 230 70" fill="none" stroke="#000" stroke-width="1.6"><polygon points="20,15 62,5 78,35 62,65 28,62"/><polygon points="95,5 135,15 135,50 105,65 83,35"/></svg></td></tr>
+  <tr><td colspan="3" class="mtot">總分</td><td class="mtx"><b>${tot}</b>　／ 30</td></tr>
+  <tr><td></td><td></td><td></td><td class="mtx">（圈選9的部分不予計入，並說明無法施測之原因）</td></tr></table>
+  <div class="fref">資料參考：臺北市立聯合醫院陽明院區神經內科</div></section>`;
+}
+const FU_SCALES = { sppb: ['SPPB', renderSPPB], mna: ['MNA', renderMNA], mmse: ['MMSE', renderMMSE] };
+let FU = { sel: new Set(), scales: new Set(), view: -1 };
+function fuHtml(list) { return list.map(i => [...Object.keys(FU_SCALES)].filter(k => FU.scales.has(k)).map(k => FU_SCALES[k][1](people[i], i)).join('')).join(''); }
+function fuRender() {
+  const inc = people.map((_, i) => i).filter(isInc);
+  $('#fuList').innerHTML = inc.map(i => `<li data-i="${i}" class="${FU.view === i ? 'v' : ''}"><label><input type="checkbox" ${FU.sel.has(i) ? 'checked' : ''}> ${i + 1}. ${esc(people[i].rosterName)}</label></li>`).join('') || '<li class="muted">沒有參加評測的長輩</li>';
+  $('#fuScales').querySelectorAll('input').forEach(c => c.checked = FU.scales.has(c.value));
+  const n = [...FU.sel].filter(isInc).length;
+  $('#fuInfo').textContent = `已選 ${n} 位 × ${FU.scales.size} 種量表 = ${n * FU.scales.size} 頁`;
+  const v = (FU.view >= 0 && isInc(FU.view)) ? FU.view : -1;
+  $('#fuPrev').innerHTML = v >= 0 && FU.scales.size ? fuHtml([v]) : '<p class="muted" style="padding:30px;text-align:center">點左側姓名預覽；預設值：SPPB 0 分、MNA 0 分（自動計算篩選結果）、MMSE 全部正確（30 分）。預覽中直接點選項即可修改。</p>';
+}
+function fuCommit() { const sc = ['sppb', 'mna', 'mmse'].filter(k => FU.scales.has(k)); people.forEach((p, i) => { if (FU.sel.has(i) && isInc(i) && sc.length) p.d.fuSel = sc; else delete p.d.fuSel; }); save(); }
+function fuOpen() { if (!people.length) return; if (FU.view < 0) FU.view = isInc(sel) ? sel : nxt(sel, 1); FU.sel = new Set(); FU.scales = new Set(); people.forEach((p, i) => { if (p.d.fuSel && p.d.fuSel.length) { FU.sel.add(i); p.d.fuSel.forEach(k => FU.scales.add(k)); } }); $('#fu').classList.add('open'); fuRender(); }
+$('#fuBtn').onclick = fuOpen;
+$('#fuClose').onclick = () => { $('#fu').classList.remove('open'); save(); };
+$('#fuAll').onclick = () => { people.forEach((_, i) => isInc(i) && FU.sel.add(i)); fuCommit(); fuRender(); };
+$('#fuNone').onclick = () => { FU.sel.clear(); fuCommit(); fuRender(); };
+$('#fuList').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li || !li.dataset.i) return; const i = +li.dataset.i;
+  if (e.target.tagName === 'INPUT') { e.target.checked ? FU.sel.add(i) : FU.sel.delete(i); fuCommit(); } else { FU.view = i; e.preventDefault(); }
+  fuRender();
+});
+$('#fuScales').addEventListener('change', e => { e.target.checked ? FU.scales.add(e.target.value) : FU.scales.delete(e.target.value); fuCommit(); fuRender(); });
+$('#fuPrev').addEventListener('click', e => {
+  const o = e.target.closest('.fo'); if (!o) return;
+  const i = +o.dataset.i, [sc, k] = o.dataset.k.split('.'), f = fuOf(people[i].d), v = +o.dataset.v;
+  if (sc === 'mna') { if (k === 'F2') { f.mna.F2 = v; f.mna.F1 = null; } else if (k === 'F1') { f.mna.F1 = v; f.mna.F2 = null; } else f.mna[k] = v; }
+  else f[sc][k] = v;
+  save(); fuRender();
+});
+$('#fuPrint').onclick = () => {
+  const list = [...FU.sel].filter(isInc).sort((a, b) => a - b);
+  if (!list.length) { alert('請先勾選學員'); return; } if (!FU.scales.size) { alert('請先勾選 SPPB、MNA 或 MMSE'); return; }
+  $('#printRoot').innerHTML = list.map(i => fuHtml([i]) + (FU.scales.size % 2 ? PADPAGE : '')).join(''); setTimeout(() => window.print(), 100);
+};
 
 </script></body></html>
