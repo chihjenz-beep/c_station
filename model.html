@@ -92,7 +92,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 #fu .fsc label{display:block;font-size:18px;padding:6px 0;cursor:pointer}#fu .fsc input{width:20px;height:20px;vertical-align:-3px}
 #fu .fpk{margin:10px 0 4px}#fu .fpk button{margin-left:6px;font:inherit;font-size:13px;padding:3px 8px}
 #fuList{list-style:none;margin:0;padding:0}#fuList li{padding:6px 6px;border-radius:6px;cursor:pointer;font-size:16px}#fuList li.v{background:#e4f0ea}#fuList input{width:18px;height:18px;vertical-align:-3px}
-#fu .fprevw{flex:1;overflow:auto;background:#d9d4c4;padding:10px}#fuPrev{zoom:.7}#fuPrev .sheet{margin:0 auto 14px}
+#fu .fprevw{flex:1;overflow:auto;background:#d9d4c4;padding:10px}#fuPrev{zoom:1.3}#fuPrev .fo{padding:1.2mm 1mm;border-radius:4px}#fuPrev .fo:hover{background:#e8f3ee}#fu .fc{width:min(1500px,98vw)!important}#fu .fzoom{font-size:14px;display:flex;align-items:center;gap:6px}#fuPrev .sheet{margin:0 auto 14px}
 .fo{cursor:pointer}.fo.on{font-weight:700}
 .padblank{page-break-after:always}
 .qs,.fus{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000}
@@ -102,7 +102,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 .qo{display:inline-block;margin-right:7mm;white-space:nowrap}.qg{line-height:2.2;margin:1mm 0}.ql{margin:1.5mm 0}.qtb ul{margin:1mm 0 0;padding-left:6mm}.qtb li{margin-bottom:1mm}
 .fuid{text-align:right;font-size:10.5pt;margin-bottom:2mm}.ft{font-size:20pt;text-align:center;margin:1mm 0 4mm;line-height:1.35}.ft span{font-size:17pt}
 .ftb .fh th{text-align:center;background:none}.sp td{padding:1.5mm 3mm}.sp td.l{width:55%}.sp td.sc,.sp td.ctr{text-align:center;vertical-align:middle;font-size:13pt}
-.sp .fo{display:block;margin:1mm 0}.sp svg{vertical-align:middle;margin-left:4mm}.fnote{margin-top:6mm;font-size:12pt;padding-left:5mm;line-height:2}
+.sp .fo{display:block;margin:1mm 0}.sp svg{vertical-align:middle;margin-left:4mm}.sp .bx{margin-right:.9em}.qo .bx{margin-right:.7em}.fnote{margin-top:6mm;font-size:12pt;padding-left:5mm;line-height:2}
 .ci{display:inline-block;min-width:1.5em;text-align:center;border:1.6px solid transparent;border-radius:50%;line-height:1.35}.ci.on{border-color:#000}
 .mn{text-align:left;font-size:20pt}.mn b{font-size:22pt;margin-left:16mm}.mh td{padding:1mm 3mm;font-size:10.5pt}.mi{margin:2mm 0 1mm;font-size:10.5pt}.mt{background:none;border:1.5px solid #000;padding:1mm 3mm;font-size:13pt;font-weight:700}
 .mn2 td{padding:.8mm 3mm;line-height:1.35;font-size:10.5pt}.mn2 .mq{width:88%}.mn2 .mq>b:first-child{display:block}.ms .mq>b:first-child{display:inline}.mn2 .fo{display:block;padding-left:4mm}.msc{text-align:center;vertical-align:bottom!important}
@@ -231,7 +231,7 @@ header small{font-style:italic;color:#e8d9b0}
  <div class="qh">鍵盤：按選項前的<b>數字／字母</b>選取（複選再按一次取消）　<b>Enter</b>＝下一步　<b>Backspace</b>＝上一步　<b>Esc</b>＝離開</div>
  <div class="qb"><button id="q3Back">← 上一步</button><button id="q3Next">下一步 →</button><button id="q3X">離開</button></div></div></div>
 <div id="printRoot"></div>
-<div id="fu"><div class="fc"><div class="fbar"><b>複評</b>　<span id="fuInfo"></span><span class="sp"></span><button id="fuPrint" class="pk">🖨 列印所選</button><button id="fuClose">關閉</button></div>
+<div id="fu"><div class="fc"><div class="fbar"><b>複評</b>　<span id="fuInfo"></span><span class="sp"></span><label class="fzoom">字體大小 <input type="range" id="fuZoom" min="70" max="200" value="130"></label><button id="fuPrint" class="pk">🖨 列印所選</button><button id="fuClose">關閉</button></div>
  <div class="fbody"><div class="fside"><div class="fsc" id="fuScales"><b>量表：</b><label><input type="checkbox" value="sppb"> SPPB</label><label><input type="checkbox" value="mna"> MNA</label><label><input type="checkbox" value="mmse"> MMSE</label></div>
   <div class="fpk"><b>學員：</b><button id="fuAll">全選</button><button id="fuNone">全不選</button></div><ul id="fuList"></ul></div>
   <div class="fprevw"><div id="fuPrev"></div></div></div></div></div>
@@ -1287,6 +1287,8 @@ function fuRender() {
 function fuCommit() { const sc = ['sppb', 'mna', 'mmse'].filter(k => FU.scales.has(k)); people.forEach((p, i) => { if (FU.sel.has(i) && isInc(i) && sc.length) p.d.fuSel = sc; else delete p.d.fuSel; }); save(); }
 function fuOpen() { if (!people.length) return; if (FU.view < 0) FU.view = isInc(sel) ? sel : nxt(sel, 1); FU.sel = new Set(); FU.scales = new Set(); people.forEach((p, i) => { if (p.d.fuSel && p.d.fuSel.length) { FU.sel.add(i); p.d.fuSel.forEach(k => FU.scales.add(k)); } }); $('#fu').classList.add('open'); fuRender(); }
 $('#fuBtn').onclick = fuOpen;
+$('#fuZoom').addEventListener('input', e => { $('#fuPrev').style.zoom = e.target.value / 100; try { localStorage.setItem('fuZoom', e.target.value); } catch (x) { } });
+try { const z = localStorage.getItem('fuZoom'); if (z) { $('#fuZoom').value = z; $('#fuPrev').style.zoom = z / 100; } } catch (x) { }
 $('#fuClose').onclick = () => { $('#fu').classList.remove('open'); save(); };
 $('#fuAll').onclick = () => { people.forEach((_, i) => isInc(i) && FU.sel.add(i)); fuCommit(); fuRender(); };
 $('#fuNone').onclick = () => { FU.sel.clear(); fuCommit(); fuRender(); };
