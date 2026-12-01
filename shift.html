@@ -123,8 +123,8 @@ const NS=["休","休假","成果","特休","補休","藥局","藥","開會","請
 const so=x=>!x||x=="-"||NS.includes(x)?null:(SITE[x]||x);
 let IX,ST,cs;function buildIX(){IX={};
 N.forEach(n=>D[n].forEach((v,i)=>{const p=v.includes("/")?v.split("/"):[v,v];[0,1].forEach(k=>{const s=so(p[k]);if(!s)return;IX[s]=IX[s]||{};IX[s][i+1]=IX[s][i+1]||[[],[]];IX[s][i+1][k].push(n)})}));
-ST=Object.keys(IX).sort((a,b)=>Object.keys(IX[b]).length-Object.keys(IX[a]).length);if(!ST.includes(cs))cs=ST[0];}
-function rs(){$("spills").innerHTML=ST.map(s=>`<button class="pill${s==cs?" on":""}" data-s="${s}">${s}</button>`).join("")}
+ST=Object.keys(IX).sort((a,b)=>{const O=["平安","岱海".replace("岱","岑"),"岱江","興中","振寮","江山","永安","新岑","復興","北華","水頭","興中村","新店","官和","考試","見龍","下寮","國姓","西安","清禾","協會","型厝","龍港","溪下","雙","圍潭"],i=x=>{const k=O.indexOf(x);return k<0?99:k};return i(a)-i(b)});if(!ST.includes(cs))cs=ST[0];}
+function rs(){$("spills").innerHTML=ST.map(s=>`<button class="pill${s==cs?" on":""}" data-s="${s}">${Object.keys(SITE).find(k=>SITE[k]==s&&/^\d+$/.test(k))??""} ${s}</button>`).join("")}
 function r3(){const m=IX[cs],ds=Object.keys(m).map(Number).sort((a,b)=>a-b);
  $("sum3").textContent=`${cs}：本月 ${ds.length} 天有排班`;
  $("l3").innerHTML=[...W].map(x=>`<div class="h">${x}</div>`).join("")+'<div></div>'.repeat(dow(1))+Array.from({length:dim},(_,i)=>{const d=i+1,w=dow(d),e=m[d];
