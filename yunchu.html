@@ -217,8 +217,6 @@ for(let r=2;r<=hEnd;r++)w.getRow(r).height=Math.min(Math.ceil(H[r]),400);
 w.getRow(1).height=28;
 for(let r=hEnd+1;r<=dEnd;r++)w.getRow(r).height=26;
 MG.forEach(m=>w.mergeCells(m));
-w.views=[{state:'frozen',xSplit:2,ySplit:hEnd,showGridLines:false}];
-w.pageSetup={margins:{left:0.5,right:0.5,top:0.6,bottom:0.6,header:0.3,footer:0.3},orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'2:'+hEnd};
 }
 
 /* ---- 產生 Excel（以使用者範本為底，格式不變） ---- */
