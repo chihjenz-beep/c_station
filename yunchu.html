@@ -218,7 +218,7 @@ w.getRow(1).height=28;
 for(let r=hEnd+1;r<=dEnd;r++)w.getRow(r).height=26;
 MG.forEach(m=>w.mergeCells(m));
 w.views=[{state:'frozen',xSplit:2,ySplit:hEnd,showGridLines:false}];
-w.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'2:'+hEnd};
+w.pageSetup={margins:{left:0.5,right:0.5,top:0.6,bottom:0.6,header:0.3,footer:0.3},orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'2:'+hEnd};
 }
 
 /* ---- 產生 Excel（以使用者範本為底，格式不變） ---- */
@@ -233,8 +233,10 @@ if(!Wi||!Wc||!Wp||!Wn){m.textContent='範本檔需包含 ICOPE、腦適能、SPP
 [Wi,Wc,Wp,Wn].forEach(w=>w.getCell('A1').value='據點名稱：'+D.site);
 const clr=(w,r0,r1,c1)=>{for(let r=r0;r<=r1;r++)for(let c=2;c<=c1;c++)w.getCell(r,c).value=null};
 clr(Wi,6,24,35);clr(Wc,6,24,9);clr(Wp,6,18,9);clr(Wn,5,17,24);
+const san=v=>{if(v==null)return null;if(typeof v=='number')return isFinite(v)?v:null;if(typeof v=='boolean')return v;if(typeof v=='object'){if(v.formula)return{formula:v.formula,result:isFinite(v.result)?v.result:0};return String(v)}
+return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'').slice(0,32000)};
 const put=(w,r,last,i,vals)=>{if(r>last){const s=w.getRow(last),d=w.getRow(r);s.eachCell({includeEmpty:true},(c,k)=>{d.getCell(k).style={...c.style}});w.getCell(r,1).value=i+1}
-vals.forEach((v,k)=>{w.getCell(r,2+k).value=v==null?null:v})};
+vals.forEach((v,k)=>{w.getCell(r,2+k).value=san(v)})};
 D.people.forEach((p,i)=>{const c=calc(p),a=p.a,y=p.b?+p.b.slice(0,4):null,id=[p.n,y,p.g,age(p)||null],mm=M.map(x=>a['m'+x[0]]),B=a.B1;
 put(Wi,6+i,24,i,[...id,a.A1,a.A2,a.A3,B==null?null:B=='x'?0:B,B==null?null:c.slow?'是':'否',a.C1,a.C2,a.D,a.E,a.F1,a.F2,...mm,c.mna]);
 put(Wc,6+i,24,i,[...id,a.q,a.r,a.sc==null?null:c.flu,a.t]);
