@@ -184,6 +184,43 @@ D.people.push({n:pk(fam)+pk(giv),b:(1935+r(21))+'-'+String(1+r(12)).padStart(2,'
 save();R()}
 function clearDemo(){if(confirm('刪除所有標示「測試」的資料？')){D.people=D.people.filter(p=>!p.d);save();R()}}
 function pick(){return new Promise(res=>{const f=$('#f');f.onchange=async()=>{const fl=f.files[0];if(!fl)return res(false);tpl=b2s(await fl.arrayBuffer());try{localStorage.setItem('tpl1',tpl)}catch(e){}res(true)};f.click()})}
+/* ---- 美化：全部置中、框線、表頭底色、欄寬列高、凍結窗格 ---- */
+function beautify(w,hEnd,dEnd,lastCol,widths){
+const BD={style:'thin',color:{argb:'FF9FB0BC'}},B={top:BD,left:BD,bottom:BD,right:BD};
+const cl=c=>{let s='';while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
+const MG=[...(w.model.merges||[])];MG.forEach(m=>w.unMergeCells(m));
+const wd=c=>{const x=widths[c]||(w.getColumn(c).width)||10;return x};
+for(let c=1;c<=lastCol;c++)w.getColumn(c).width=wd(c);
+const F=(a)=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+const FT=(z,b,col)=>({name:'微軟正黑體',size:z,bold:!!b,color:{argb:col}});
+for(let r=1;r<=dEnd;r++)for(let c=1;c<=lastCol;c++){const x=w.getCell(r,c);
+const AL={horizontal:'center',vertical:'middle',wrapText:true};
+let st;
+if(r==1)st={alignment:AL,font:FT(13,1,'FF1F3A4D')};
+else if(r==2)st={alignment:AL,border:B,font:FT(12,1,'FFFFFFFF'),fill:F('FF3E5C76')};
+else if(r<=hEnd)st={alignment:AL,border:B,font:FT(11,r==3||r==hEnd,'FF1F3A4D'),fill:F(r==3?'FFC9D6DF':'FFE3EBF0')};
+else st={alignment:AL,border:B,font:FT(11,0,'FF222222'),fill:F((r-hEnd)%2==0?'FFF3F7F9':'FFFFFFFF')};
+x.style=JSON.parse(JSON.stringify(st))}
+/* 列高：依文字量估算（合併儲存格不會自動調整） */
+const sw=s=>[...String(s)].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?2:1.05),0);
+const need=(txt,width)=>String(txt).split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(sw(l)/Math.max(width-1.5,1))),0)*18+10;
+const H={};for(let r=2;r<=hEnd;r++)H[r]=r==2?26:24;
+const mg=(w.model.merges||[]).map(s=>{const m=s.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);const n=t=>[...t].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);return{c1:n(m[1]),r1:+m[2],c2:n(m[3]),r2:+m[4]}});
+const inM=(r,c)=>mg.find(m=>r>=m.r1&&r<=m.r2&&c>=m.c1&&c<=m.c2);
+const reqs=[];
+for(let r=2;r<=hEnd;r++)for(let c=1;c<=lastCol;c++){const v=w.getCell(r,c).value;if(v==null||typeof v=='object')continue;const m=inM(r,c);
+let width=0,r1=r,r2=r;if(m){if(m.r1!=r||m.c1!=c)continue;for(let k=m.c1;k<=m.c2;k++)width+=wd(k);r1=m.r1;r2=m.r2}else width=wd(c);
+reqs.push([r1,r2,need(v,width)])}
+reqs.sort((a,b)=>(a[1]-a[0])-(b[1]-b[0]));
+reqs.forEach(([r1,r2,n])=>{let s=0;for(let r=r1;r<=r2;r++)s+=H[r];if(s<n)H[r2]+=n-s});
+for(let r=2;r<=hEnd;r++)w.getRow(r).height=Math.min(Math.ceil(H[r]),400);
+w.getRow(1).height=28;
+for(let r=hEnd+1;r<=dEnd;r++)w.getRow(r).height=26;
+MG.forEach(m=>w.mergeCells(m));
+w.views=[{state:'frozen',xSplit:2,ySplit:hEnd,showGridLines:false}];
+w.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'2:'+hEnd};
+}
+
 /* ---- 產生 Excel（以使用者範本為底，格式不變） ---- */
 async function gen(){const m=$('#msg');
 try{if(!window.ExcelJS){m.textContent='Excel 元件載入失敗，請確認網路連線。';return}
@@ -203,6 +240,12 @@ put(Wi,6+i,24,i,[...id,a.A1,a.A2,a.A3,B==null?null:B=='x'?0:B,B==null?null:c.slo
 put(Wc,6+i,24,i,[...id,a.q,a.r,a.sc==null?null:c.flu,a.t]);
 put(Wp,6+i,18,i,[...id,c.bal,a.g==null?null:c.gait,B==null?null:c.chair,{formula:`SUM(F${6+i}:H${6+i})`,result:c.sppb}]);
 put(Wn,5+i,17,i,[...id,...mm,c.mna])});
+const n=D.people.length,ID={1:6,2:12,3:13,4:7,5:7},mk=(o,a,b,v)=>{for(let c=a;c<=b;c++)o[c]=v;return o};
+const WI=mk({...ID,6:22,7:16,8:16,9:12,10:14,11:20,12:18,13:20,14:44,15:20,16:22},17,34,7);WI[35]=8;
+beautify(Wi,5,Math.max(24,5+n),35,WI);
+beautify(Wc,5,Math.max(24,5+n),9,{...ID,6:26,7:34,8:30,9:22});
+beautify(Wp,5,Math.max(18,5+n),9,{...ID,6:34,7:22,8:24,9:12});
+const WN=mk({...ID},6,23,8);WN[24]=9;beautify(Wn,4,Math.max(17,4+n),24,WN);
 const buf=await wb.xlsx.writeBuffer();
 let dl=null;try{if(window.claude){dl=await claude.use('downloads');if(!dl){const pm=await claude.use('permissions');if(pm){await pm.request(['downloads']);dl=await claude.use('downloads')}}}}catch(_){}
 const fn='前後側登記表單_'+new Date().toISOString().slice(0,10)+'.xlsx',blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
