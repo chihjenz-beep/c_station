@@ -34,7 +34,7 @@ h3{font-size:14pt;color:var(--navy);margin:0 0 2mm}h3.sec{border-bottom:2px soli
 h4{font-size:11.5pt;color:var(--navy);margin:5mm 0 1mm}
 p{margin:0 0 2mm}.muted{color:#6b7785;font-size:11pt}.c{text-align:center}
 .box{border:2px solid var(--navy);background:#f1f5f7;padding:4mm 4mm 2mm}.box p{font-size:12pt}
-.sign{margin-top:3mm}
+.sign{margin-top:3mm}.sgrow{display:flex;gap:6mm;align-items:flex-end;margin-top:2mm}.sbox{display:block;width:21mm;height:15mm;border:1.6px dashed #333;box-sizing:border-box;flex:none}.sside{flex:1}.shint{font-size:9pt;color:#555;margin-bottom:3mm}.sproxy{font-size:11pt}.sbox.has{border-style:solid;border-color:#bbb;display:flex;align-items:center;justify-content:center;overflow:hidden}.sbox img{max-width:100%;max-height:100%;object-fit:contain}.signup{margin-top:6px}.upl{display:inline-block;padding:6px 12px;background:#163d2f;color:#fff;border-radius:6px;cursor:pointer;font-size:13px}.signrm{font:inherit;font-size:12px;margin-left:8px}.signtog{margin-top:3mm;font-size:12px;color:#555}@media print{.signtog{display:none}}
 table{border-collapse:collapse;width:100%}
 .grid td,.grid th{border:1px solid var(--line);padding:2.5mm 3mm;text-align:left;font-weight:400;vertical-align:middle}
 .g4 th,.g3 .hd th{background:var(--pale);color:var(--navy);font-weight:700;width:19%}
@@ -210,6 +210,7 @@ header small{font-style:italic;color:#e8d9b0}
   <button class="pk" id="pAll">列印全部</button>
   <button class="pk" id="qiBtn">📋 方案品質指標</button>
   <button class="pk" id="fuBtn">🩺 複評（SPPB／MNA／MMSE）</button>
+  <div class="dt" style="font-size:13px;margin-bottom:4px">署名方式：<button id="nwAll" style="font:inherit;font-size:12px">全部設為不會寫字</button> <button id="nwNone" style="font:inherit;font-size:12px">全部取消</button></div>
   <label class="dt" style="font-size:13px"><input type="checkbox" id="skip4"> 前測的空白第4頁不輸出（每位長輩頁數仍會自動補成雙數）</label>
   <button id="csv">匯出 CSV</button><button id="jsonOut">備份 JSON</button>
   <label class="btn">還原備份<input type="file" id="jsonIn" accept=".json" hidden></label>
@@ -547,7 +548,12 @@ function renderPerson(p, idx, editable) {
    <tr><td>第 1 次使用本量表評估：${C('first', 'Y', '是')} ${C('first', 'N', '否')}</td><td>前次評估日期：${T('prevY', '14mm')}年${T('prevM', '14mm')}月</td></tr>
   </table>
   <h4>資料使用說明</h4><p class="muted">本量表回收後，相關資料將作為衛生單位政策評估及查詢或個案追蹤健康管理使用。</p>
-  <p class="sign"><b>長者同意請簽名或蓋章（手印）：</b><span class="tf" style="width:110mm"></span></p>`;
+  ${d.nowrite
+    ? `<div class="sign"><b>長者同意請簽名或蓋章（手印）：</b>
+        <div class="sgrow"><span class="sbox${d.signImg ? ' has' : ''}">${d.signImg ? `<img src="${d.signImg}" alt="">` : ''}</span><div class="sside"><div class="shint">${d.signImg ? '↑ 長輩本人之印章／指印' : '↑ 請長輩本人於方框內按指印或蓋章'}</div>
+        <div class="sproxy">代筆人姓名：${T('proxyName', '38mm')}　與長輩關係：${T('proxyRel', '24mm')}</div></div></div></div>`
+    : `<p class="sign"><b>長者同意請簽名或蓋章（手印）：</b><span class="tf" style="width:110mm"></span></p>`}
+  ${editable ? `<div class="signtog">${B('nowrite', '此長輩不會寫字（署名處改為「按指印／蓋章」方框＋代筆人欄；方框內不會自動產生任何圖案）')}${d.nowrite ? `<div class="signup"><label class="upl">📎 上傳這位長輩自己的印章／指印圖片<input type="file" accept="image/*" class="signfile" hidden></label>${d.signImg ? ' <button class="signrm">移除圖片</button>' : ''}</div>` : ''}</div>` : ''}`;
 
   /* 第2頁 */
   const q = (id, no, text, sub) => `<td class="qt">${no}${text}${sub ? '<ul>' + sub.map(s => '<li>' + s + '</li>').join('') + '</ul>' : ''}</td><td class="ans">${YN(id)}</td>`;
@@ -638,7 +644,7 @@ function renderList() {
     const m = missingOf(p.d);
     if (!p.d.skip) { nInc++; if ([1, 2, 3, 4].every(n => !m[n].length)) done++; }
     const dots = [1, 2, 3, 4].map(n => `<i class="${m[n].length ? '' : 'on'}" title="第${n}頁${m[n].length ? '缺：' + m[n].join('、') : '資料齊全'}"></i>`).join('');
-    return `<li class="${i === sel ? 'cur' : ''}${p.d.skip ? ' skip' : ''}" data-i="${i}"><input type="checkbox" class="inc" title="勾選＝參加評測" ${p.d.skip ? '' : 'checked'}><span class="no">${p.no}</span><span class="nm">${esc(p.rosterName)}${(typeof fuHas === 'function' && fuHas(i)) ? `<small class="fut">複評：${fuSc(i).map(k => FU_SCALES[k][0]).join('、')}</small>` : ''}</span><span class="dots">${dots}</span></li>`;
+    return `<li class="${i === sel ? 'cur' : ''}${p.d.skip ? ' skip' : ''}" data-i="${i}"><input type="checkbox" class="inc" title="勾選＝參加評測" ${p.d.skip ? '' : 'checked'}><span class="no">${p.no}</span><span class="nm">${esc(p.rosterName)}${p.d.nowrite ? `<small class="fut" style="color:#a02030">不會寫字：${p.d.signImg ? '已附印章／指印圖' : '按指印／蓋章'}</small>` : ''}${(typeof fuHas === 'function' && fuHas(i)) ? `<small class="fut">複評：${fuSc(i).map(k => FU_SCALES[k][0]).join('、')}</small>` : ''}</span><span class="dots">${dots}</span></li>`;
   }).join('');
   $('#prog').textContent = `齊全 ${done} / ${nInc} 位` + (nInc < people.length ? `（不評測 ${people.length - nInc} 位）` : '');
   const m = missingOf(people[sel].d);
@@ -1263,6 +1269,23 @@ function fuRender() {
 }
 function fuOpen() { if (!people.length) return; FU.view = isInc(sel) ? sel : nxt(sel, 1); $('#fu').classList.add('open'); fuRender(); }
 $('#fuBtn').onclick = fuOpen;
+$('#sheets').addEventListener('change', e => {
+  if (!e.target.classList.contains('signfile') || !e.target.files[0]) return;
+  const p = people[sel]; const f = e.target.files[0];
+  if (!confirm('請確認：這張圖是「' + p.rosterName + '」本人實際蓋章或按壓的印章／指印，且已取得其同意使用。\n確定要放進署名處嗎？')) { e.target.value = ''; return; }
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    p.d.signImg = c.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(url); save(); renderSheets();
+  };
+  img.onerror = () => { alert('無法讀取這張圖片'); URL.revokeObjectURL(url); };
+  img.src = url;
+});
+$('#sheets').addEventListener('click', e => { if (e.target.classList.contains('signrm')) { delete people[sel].d.signImg; save(); renderSheets(); } });
+$('#nwAll').onclick = () => { people.forEach(p => { if (!p.d.skip) p.d.nowrite = true; }); save(); renderSheets(); };
+$('#nwNone').onclick = () => { people.forEach(p => { delete p.d.nowrite; }); save(); renderSheets(); };
 $('#fuZoom').addEventListener('input', e => { $('#fuPrev').style.zoom = e.target.value / 100; try { localStorage.setItem('fuZoom', e.target.value); } catch (x) { } });
 try { const z = localStorage.getItem('fuZoom'); if (z) { $('#fuZoom').value = z; $('#fuPrev').style.zoom = z / 100; } } catch (x) { }
 $('#fuClose').onclick = () => { $('#fu').classList.remove('open'); save(); };
