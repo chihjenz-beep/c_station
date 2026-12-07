@@ -95,7 +95,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 #fuList{list-style:none;margin:0;padding:0}#fuList li{padding:6px 6px;border-radius:6px;cursor:pointer;font-size:16px}#fuList li.v{background:#cfe6da;font-weight:700}#fuList li{display:flex;justify-content:space-between;gap:6px;align-items:center}.ft2{font-size:12px;background:#fff3c4;border:1px solid #d9b94a;border-radius:10px;padding:0 7px;white-space:nowrap}#fuWho{font-size:16px;margin-bottom:4px}#fuScales{background:#f3f8f5;border-radius:8px;padding:4px 10px;margin-bottom:6px}#fuScales input{width:24px;height:24px}#fuScales label{font-size:20px!important}#fuList input{width:18px;height:18px;vertical-align:-3px}
 #fu .fprevw{flex:1;overflow:auto;background:#d9d4c4;padding:10px}#fuPrev{zoom:1.3}#fuPrev .fo{padding:1.2mm 1mm;border-radius:4px}#fuPrev .fo:hover{background:#e8f3ee}#fu .fc{width:min(1500px,98vw)!important}#fu .fzoom{font-size:14px;display:flex;align-items:center;gap:6px}#fuPrev .sheet{margin:0 auto 14px}
 .fo{cursor:pointer}.fo.on{font-weight:700}
-.padblank{page-break-after:always}.gpg{display:none}.fut{display:block;font-size:11px;color:#8a5a00;font-weight:700}
+.padblank{page-break-after:always}#list .no{cursor:text;text-decoration:underline dotted;min-width:22px}#list .noin{width:3.6em;font:inherit;font-size:14px;padding:2px 3px;border:1.5px solid #163d2f;border-radius:4px;color:#000;font-style:normal}#list .mv{display:flex;flex-direction:column;gap:1px;flex:none}#list .mv button{font-size:10px;line-height:1;padding:3px 9px;border:1px solid #b9c3bd;background:#fff;border-radius:3px;cursor:pointer;color:#345}#list .mv button:disabled{opacity:.3;cursor:default}#list li.over{box-shadow:inset 0 3px 0 #163d2f}#list li.dragging{opacity:.4}#list li{cursor:grab}.gpg{display:none}.fut{display:block;font-size:11px;color:#8a5a00;font-weight:700}
 .qs,.fus{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000}
 .qt{font-size:21pt;text-align:center;margin:2mm 0 4mm}.qh2{font-size:12pt;margin:3mm 0 1mm}
 .qtb,.ftb{width:100%;border-collapse:collapse;font-size:11.5pt}.qtb th,.qtb td,.ftb th,.ftb td{border:1.5px solid #000;padding:2.5mm 3mm;vertical-align:top;line-height:1.6}
@@ -638,13 +638,14 @@ function missingOf(d) {
 const isInc = i => !!people[i] && !people[i].d.skip;
 const nxt = (i, dir) => { for (let j = i + dir; j >= 0 && j < people.length; j += dir) if (isInc(j)) return j; return -1; };
 function renderList() {
+  if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('noin')) return;
   if (!people.length) { $('#list').innerHTML = ''; $('#prog').textContent = ''; $('#missing').innerHTML = ''; return; }
   let done = 0, nInc = 0;
   $('#list').innerHTML = people.map((p, i) => {
     const m = missingOf(p.d);
     if (!p.d.skip) { nInc++; if ([1, 2, 3, 4].every(n => !m[n].length)) done++; }
     const dots = [1, 2, 3, 4].map(n => `<i class="${m[n].length ? '' : 'on'}" title="第${n}頁${m[n].length ? '缺：' + m[n].join('、') : '資料齊全'}"></i>`).join('');
-    return `<li class="${i === sel ? 'cur' : ''}${p.d.skip ? ' skip' : ''}" data-i="${i}"><input type="checkbox" class="inc" title="勾選＝參加評測" ${p.d.skip ? '' : 'checked'}><span class="no">${p.no}</span><span class="nm">${esc(p.rosterName)}${p.d.nowrite ? `<small class="fut" style="color:#a02030">不會寫字：${p.d.signImg ? '已附印章／指印圖' : '按指印／蓋章'}</small>` : ''}${(typeof fuHas === 'function' && fuHas(i)) ? `<small class="fut">複評：${fuSc(i).map(k => FU_SCALES[k][0]).join('、')}</small>` : ''}</span><span class="dots">${dots}</span></li>`;
+    return `<li class="${i === sel ? 'cur' : ''}${p.d.skip ? ' skip' : ''}" data-i="${i}" draggable="true"><span class="mv"><button class="up" title="上移" ${i === 0 ? 'disabled' : ''}>▲</button><button class="dn" title="下移" ${i === people.length - 1 ? 'disabled' : ''}>▼</button></span><input type="checkbox" class="inc" title="勾選＝參加評測" ${p.d.skip ? '' : 'checked'}><span class="no">${p.no}</span><span class="nm">${esc(p.rosterName)}${p.d.nowrite ? `<small class="fut" style="color:#a02030">不會寫字：${p.d.signImg ? '已附印章／指印圖' : '按指印／蓋章'}</small>` : ''}${(typeof fuHas === 'function' && fuHas(i)) ? `<small class="fut">複評：${fuSc(i).map(k => FU_SCALES[k][0]).join('、')}</small>` : ''}</span><span class="dots">${dots}</span></li>`;
   }).join('');
   $('#prog').textContent = `齊全 ${done} / ${nInc} 位` + (nInc < people.length ? `（不評測 ${people.length - nInc} 位）` : '');
   const m = missingOf(people[sel].d);
@@ -689,9 +690,53 @@ document.addEventListener('click', e => {
     renderSheets(); save(); return;
   }
   const li = e.target.closest && e.target.closest('#list li');
+  if (li && e.target.classList && e.target.classList.contains('no')) { editNo(li); return; }
+  if (li && e.target.classList && e.target.classList.contains('noin')) return;
+  if (li && e.target.closest('.mv')) { const b = e.target.closest('button'); if (b && !b.disabled) { const i = +li.dataset.i; movePerson(i, b.classList.contains('up') ? i - 1 : i + 1); } return; }
   if (li && e.target.classList && e.target.classList.contains('inc')) { people[+li.dataset.i].d.skip = !e.target.checked; save(); renderList(); return; }
   if (li) { select(+li.dataset.i); if (isNarrow()) { $('header').classList.remove('open'); setTimeout(() => $('#main').scrollIntoView({ block: 'start' }), 30); } }
 });
+
+/* ===== 調整學員順序 ===== */
+function movePerson(from, to) {
+  if (from === to || to < 0 || to >= people.length) return;
+  const mapIdx = i => i === from ? to : (from < to && i > from && i <= to) ? i - 1 : (from > to && i >= to && i < from) ? i + 1 : i;
+  const [p] = people.splice(from, 1); people.splice(to, 0, p);
+  const [r] = R.list.splice(from, 1); R.list.splice(to, 0, r);
+  people.forEach((x, i) => { x.no = i + 1; if (R.list[i]) R.list[i].no = i + 1; });
+  sel = mapIdx(sel);
+  if (typeof FU !== 'undefined') FU.view = FU.view >= 0 ? mapIdx(FU.view) : FU.view;
+  const ns = {}; Object.keys(sources).forEach(k => { ns[mapIdx(+k)] = sources[k]; }); Object.keys(sources).forEach(k => delete sources[k]); Object.assign(sources, ns);
+  queue.forEach(en => { en.person = mapIdx(en.person); }); logs.forEach(en => { if (typeof en.person === 'number') en.person = mapIdx(en.person); });
+  saveRoster(); save(); renderList(); renderSheets();
+  $('#cur').textContent = `${people[sel].no}. ${people[sel].rosterName}`;
+  const cur = document.querySelector('#list li.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  if (typeof fuRender === 'function' && $('#fu').classList.contains('open')) fuRender();
+}
+function editNo(li) {
+  const i = +li.dataset.i, span = li.querySelector('.no'); if (!span || span.querySelector('input')) return;
+  const inp = document.createElement('input'); inp.type = 'number'; inp.className = 'noin'; inp.min = 1; inp.max = people.length; inp.value = i + 1; inp.title = '輸入想要的順序位置後按 Enter';
+  span.textContent = ''; span.appendChild(inp); li.draggable = false; inp.focus(); inp.select();
+  let done = false, alerting = false;
+  const finish = () => { done = true; li.draggable = true; renderList(); };
+  const commit = (strict) => {
+    const raw = inp.value.trim(), n = Number(raw);
+    if (raw === '' || !Number.isInteger(n) || n < 1 || n > people.length) {
+      if (!strict) { finish(); return; }
+      alerting = true; alert('請輸入 1～' + people.length + ' 之間的整數，作為想要的順序位置。'); alerting = false; inp.focus(); inp.select(); return;
+    }
+    done = true; li.draggable = true;
+    if (n - 1 === i) { renderList(); return; }
+    movePerson(i, n - 1);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(); } e.stopPropagation(); });
+  inp.addEventListener('blur', () => { if (!done && !alerting) commit(false); });
+}
+let dragI = -1;
+document.addEventListener('dragstart', e => { const li = e.target.closest && e.target.closest('#list li'); if (!li) return; dragI = +li.dataset.i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragI)); } catch (x) { } li.classList.add('dragging'); });
+document.addEventListener('dragover', e => { const li = e.target.closest && e.target.closest('#list li'); if (!li || dragI < 0) return; e.preventDefault(); document.querySelectorAll('#list li.over').forEach(x => x.classList.remove('over')); li.classList.add('over'); });
+document.addEventListener('dragend', () => { dragI = -1; document.querySelectorAll('#list li.over,#list li.dragging').forEach(x => x.classList.remove('over', 'dragging')); });
+document.addEventListener('drop', e => { const li = e.target.closest && e.target.closest('#list li'); if (!li || dragI < 0) return; e.preventDefault(); const to = +li.dataset.i, from = dragI; dragI = -1; movePerson(from, to); });
 
 /* ===== 列印 / 匯出 ===== */
 const PADPAGE = '<section class="sheet padblank"></section>';
