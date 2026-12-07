@@ -95,7 +95,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 #fuList{list-style:none;margin:0;padding:0}#fuList li{padding:6px 6px;border-radius:6px;cursor:pointer;font-size:16px}#fuList li.v{background:#cfe6da;font-weight:700}#fuList li{display:flex;justify-content:space-between;gap:6px;align-items:center}.ft2{font-size:12px;background:#fff3c4;border:1px solid #d9b94a;border-radius:10px;padding:0 7px;white-space:nowrap}#fuWho{font-size:16px;margin-bottom:4px}#fuScales{background:#f3f8f5;border-radius:8px;padding:4px 10px;margin-bottom:6px}#fuScales input{width:24px;height:24px}#fuScales label{font-size:20px!important}#fuList input{width:18px;height:18px;vertical-align:-3px}
 #fu .fprevw{flex:1;overflow:auto;background:#d9d4c4;padding:10px}#fuPrev{zoom:1.3}#fuPrev .fo{padding:1.2mm 1mm;border-radius:4px}#fuPrev .fo:hover{background:#e8f3ee}#fu .fc{width:min(1500px,98vw)!important}#fu .fzoom{font-size:14px;display:flex;align-items:center;gap:6px}#fuPrev .sheet{margin:0 auto 14px}
 .fo{cursor:pointer}.fo.on{font-weight:700}
-.padblank{page-break-after:always}.fut{display:block;font-size:11px;color:#8a5a00;font-weight:700}
+.padblank{page-break-after:always}.gpg{display:none}.fut{display:block;font-size:11px;color:#8a5a00;font-weight:700}
 .qs,.fus{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#000}
 .qt{font-size:21pt;text-align:center;margin:2mm 0 4mm}.qh2{font-size:12pt;margin:3mm 0 1mm}
 .qtb,.ftb{width:100%;border-collapse:collapse;font-size:11.5pt}.qtb th,.qtb td,.ftb th,.ftb td{border:1.5px solid #000;padding:2.5mm 3mm;vertical-align:top;line-height:1.6}
@@ -112,7 +112,7 @@ header button.qk{background:#2e9e6a;color:#fff;font-size:16px;font-weight:700;pa
 .mm td,.mm th{padding:.4mm 2mm;font-size:10.5pt;line-height:1.35}.mm .mc3{width:10mm;text-align:center;padding:.4mm 0}.mm .mno{display:inline-block;width:9mm}.mm .mtx{padding-left:2mm}.mm .ans{font-style:normal;font-weight:700;color:#0b2a6b}
 .mm .mfig{text-align:center;padding:2mm}.mm .mtot{text-align:center;font-weight:700}.fref{font-size:10pt;margin-top:3mm}.mm .ci{min-width:1.6em}
 .fus{padding-top:11mm}.fus h1{font-weight:700}
-@media print{#fu,#qi{display:none!important}#printRoot .ci:not(.on){border-color:transparent!important}#printRoot .ci.on{border-color:#000!important}#printRoot .mm .ans{color:#000!important}#printRoot .qs,#printRoot .fus{padding-top:11mm}#printRoot .qtb th,#printRoot .qtb td,#printRoot .ftb th,#printRoot .ftb td,#printRoot .sq{border-color:#000!important}}
+@media print{#fu,#qi{display:none!important}#printRoot .sheet{position:relative}#printRoot .gpg{display:block;position:absolute;right:10mm;bottom:7mm;font-size:10pt;color:#000;font-weight:700}#printRoot .ci:not(.on){border-color:transparent!important}#printRoot .ci.on{border-color:#000!important}#printRoot .mm .ans{color:#000!important}#printRoot .qs,#printRoot .fus{padding-top:11mm}#printRoot .qtb th,#printRoot .qtb td,#printRoot .ftb th,#printRoot .ftb td,#printRoot .sq{border-color:#000!important}}
 @media print{
  .blankhint{display:none!important}
  @page{size:A4;margin:0}
@@ -1366,4 +1366,13 @@ $('#qiPrev').addEventListener('click', e => {
 $('#qiPrev').addEventListener('input', e => { if (e.target.classList.contains('qtx')) { QI.ctext = e.target.value; qiSave(); } });
 $('#qiPrint').onclick = () => { $('#printRoot').innerHTML = qualityPages(false); setTimeout(() => window.print(), 100); };
 
+
+/* 整體頁碼：列印時在每一張（含補的空白頁、複評頁、方案品質指標）右下角標「第N / 總張數」 */
+function numberPages() {
+  const root = $('#printRoot'); if (!root) return;
+  root.querySelectorAll('.gpg').forEach(e => e.remove());
+  const sh = [...root.querySelectorAll('.sheet')];
+  sh.forEach((s, i) => { const d = document.createElement('div'); d.className = 'gpg'; d.textContent = (i + 1) + ' / ' + sh.length; s.appendChild(d); });
+}
+window.addEventListener('beforeprint', numberPages);
 </script></body></html>
