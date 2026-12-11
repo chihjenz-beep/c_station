@@ -1420,4 +1420,9 @@ function numberPages() {
   sh.forEach((s, i) => { const d = document.createElement('div'); d.className = 'gpg'; d.textContent = (i + 1) + ' / ' + sh.length; s.appendChild(d); });
 }
 window.addEventListener('beforeprint', numberPages);
+
+/* 網頁開啟次數統計（Cloudflare Web Analytics，不使用 cookie，不傳送任何表單／個案資料）。
+   把下方引號內填入 Cloudflare 給的 token 即啟用；留空則完全不載入。僅在網站（http/https）上啟用，本機開檔不會送出。 */
+const CF_TOKEN = '4f3bd82b10eb40df94782d5b2af34c94';
+if (CF_TOKEN && /^https?:$/.test(location.protocol)) { const s = document.createElement('script'); s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js'; s.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_TOKEN })); document.head.appendChild(s); }
 </script></body></html>
