@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>班表編排</title>
+<style>
+:root{--bg:#f4f3ef;--paper:#fff;--fg:#1f2430;--mut:#7a808c;--line:#e4e6ea;--acc:#2f6f5e;--red:#d6483f;--wk:#fdf0ee;--head:#fff;--off:#ecedf1;--offt:#a0a6b0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:100%;padding:10px 12px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f6f7f8}.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}.btn[disabled]{opacity:.4;cursor:default}
+.btn.sm{padding:3px 9px;font-size:12px}
+.mnav{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
+.brush{position:sticky;top:0;z-index:30;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pill{padding:3px 11px;border-radius:999px;border:2px solid transparent;cursor:pointer;user-select:none;font-size:13px;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pill.sel{border-color:#222;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl{font-size:12px;color:var(--mut);margin-right:2px}
+.rb{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;margin-bottom:8px;font-size:13px}
+.rb.bad{border-color:var(--red);background:#fdf1ef}.rb.ok{border-color:var(--acc)}
+.rb .rt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rb .sm{font-size:12px;color:var(--mut)}
+.rb details{margin-top:5px}.rb summary{cursor:pointer;font-weight:600}
+.rb .it{display:block;width:100%;text-align:left;margin:3px 0;padding:4px 8px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.rb .it b{color:var(--red)}.rb .it.w b{color:#a8650a}
+.scroller{overflow:auto;max-height:calc(100vh - 170px);border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.paper{padding:10px 8px 8px;background:#fff;width:100%}
+h1.ttl{margin:0 0 10px;font-size:26px;letter-spacing:.5px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 8px;margin-bottom:9px}
+.lg{padding:3px 11px;border-radius:9px;font-size:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.notes{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;align-items:center}
+.note{padding:3px 11px;border:1px solid #cfd3d9;border-radius:9px;font-size:13px;background:#fff}
+.note i{font-style:normal;color:var(--mut);cursor:pointer;margin-left:6px}
+table.t{width:var(--tw,100%);border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.t th,table.t td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;position:relative;text-align:center}
+table.t thead th{position:sticky;top:0;z-index:5;background:var(--head);height:44px;font-size:var(--fh,16px);font-weight:700;width:var(--cw,60px);white-space:nowrap;overflow:hidden}
+table.t thead th:first-child,table.t td.dt{position:sticky;left:0;z-index:6;width:var(--dw,56px);background:#fff}
+table.t thead th:first-child{z-index:8}
+td.dt{font-weight:700;font-size:14px;text-align:left!important;padding:0 5px!important;white-space:nowrap}
+td.dt.we{color:var(--red)}
+tr.we td{background:var(--wk)}tr.we td.dt{background:var(--wk)}
+table.t thead th{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+table.t th i.xdel{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
+table.t th i.xdel:hover{color:var(--red)}
+table.t th i.xedit{position:absolute;top:1px;left:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
+table.t th i.xedit:hover{color:var(--acc)}
+td.c{height:46px;cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M12 2.5c-1.4 0-2.5 1.1-2.5 2.5v11.2l-1.6-1.7c-1-1-2.6-1-3.5 0-.9.9-.9 2.3-.1 3.2l5.6 6.6c1.2 1.4 2.9 2.2 4.7 2.2h4.3c3 0 5.4-2.4 5.4-5.4v-6.3c0-1.2-1-2.2-2.2-2.2-.5 0-1 .2-1.4.5-.3-1-1.2-1.7-2.2-1.7-.6 0-1.2.2-1.6.6-.4-.9-1.3-1.5-2.3-1.5-.3 0-.6.1-.9.2V5c0-1.4-1.1-2.5-2.5-2.5z%22 fill=%22%23ff6fa8%22 stroke=%22%238a1c4a%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M17.5 17v4.5M21.2 17.6v3.9%22 stroke=%22%238a1c4a%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E") 12 3,pointer;user-select:none}
+#paper.clr td.c,#paper.clr thead th[data-sn]{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg transform=%22rotate(35 16 16)%22%3E%3Crect x=%2214.6%22 y=%22-2%22 width=%222.8%22 height=%2217%22 rx=%221.4%22 fill=%22%23a8743a%22 stroke=%22%235b3a14%22 stroke-width=%221%22/%3E%3Cpath d=%22M10 14h12l3 15H7z%22 fill=%22%23f2c94c%22 stroke=%22%237a5a00%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M10 18h12M9 22h14%22 stroke=%22%237a5a00%22 stroke-width=%221.2%22 fill=%22none%22/%3E%3Cpath d=%22M13 22v7M16 22v7M19 22v7%22 stroke=%22%237a5a00%22 stroke-width=%221%22 fill=%22none%22/%3E%3C/g%3E%3C/svg%3E") 9 27,auto}
+tr.cp td.c{height:30px}
+td.c .h{position:absolute;left:1px;right:1px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+td.c .h.am{top:3px;height:calc(50% - 3px)}td.c .h.pm{bottom:3px;height:calc(50% - 3px)}
+td.c .h.f{top:3px;bottom:3px;height:auto}
+.chip{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:8px;font-size:var(--fc,14px);line-height:1;white-space:nowrap;overflow:hidden}
+.h:not(.f) .chip{font-size:var(--fc2,12.5px);border-radius:6px}
+.chip.lv{font-weight:700;background:#fbdca9}
+.chip.nw{background:#fff}
+.chip.nw::before{content:"";display:block;width:46%;height:2px;background:#111;border-radius:1px}
+.chip.ev{font-weight:700}
+td.c .hit{position:absolute;left:0;right:0;z-index:2}td.c .hit.am{top:0;height:50%}td.c .hit.pm{bottom:0;height:50%}
+td.c.bad{box-shadow:inset 0 0 0 2px var(--red)}
+td.c.flash{animation:fl 1.2s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px #f5a623}}
+.foot{margin-top:9px;color:var(--mut);font-size:13px}
+.msg{font-size:12px;color:var(--mut);min-height:18px;margin:2px 0 6px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:720px;width:94vw}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.dh .btn.on{background:var(--acc);color:#fff}
+.db{padding:12px 14px;max-height:62vh;overflow:auto}
+.row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.row input[type=text]{flex:1;min-width:90px;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+.row input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body{background:#fff}.app{padding:0}.bar,.brush,.rb,.msg,.noprint{display:none!important}
+ .scroller{overflow:visible;max-height:none;border:0}.paper{padding:0;break-inside:avoid}
+ table.t thead th,td.dt{position:static}
+ td.c.bad{box-shadow:none}.note i{display:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head><body><div class="app">
+<div class="bar noprint">
+ <div class="mnav"><button class="btn sm" id="prev">‹</button><span id="mlabel"></span><button class="btn sm" id="next">›</button><button class="btn sm" id="today">今天</button></div>
+ <button class="btn" id="undo" title="Ctrl+Z">↩ 復原</button><button class="btn" id="redo" title="Ctrl+Y">↪ 重做</button><button class="btn" id="bCopy">📋 複製月份</button><button class="btn" id="bAddT">＋ 新增老師</button>
+ <span style="flex:1"></span>
+ <button class="btn" id="bPng">🖼 匯出圖片</button><button class="btn" id="bPrint">🖨 列印 A4</button>
+ <button class="btn" id="bXlsx">⬇ 匯出 Excel</button><button class="btn" id="bXin">⬆ 匯入 Excel</button>
+ <button class="btn" id="bRule">📐 規則檔</button><button class="btn" id="bSet">⚙ 設定</button>
+</div>
+<div class="brush noprint">
+ <div class="pills" id="pal"></div>
+ <div class="pills" style="margin-top:6px"><span class="lbl">範圍</span>
+  <label><input type="radio" name="mode" value="half" checked> 半天（點上／下半格）</label>
+  <label><input type="radio" name="mode" value="full"> 整天</label>
+  <span class="lbl" style="margin-left:10px">同一格再點一次＝取消；按住拖過去可連續排</span></div>
+</div>
+<div class="rb" id="rb"></div>
+<div class="msg" id="msg"></div>
+<div class="scroller"><div class="paper" id="paper"></div></div>
+</div>
+<input type="file" id="fx" accept=".xlsx,.xls" hidden><input type="file" id="fr" accept=".json,application/json" hidden>
+<dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="db"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="dclose">完成</button></div></dialog>
+<dialog id="dlgSt"><div class="dh"><b>✏️ 編輯欄位</b></div><div class="db" id="stBody"></div><div class="dh" style="justify-content:space-between;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="stDel" style="color:var(--red)">刪除這位</button><span style="display:flex;gap:6px"><button class="btn" id="stCancel">取消</button><button class="btn on" id="stOk">儲存</button></span></div></dialog>
+<dialog id="dlgCp"><div class="dh"><b>📋 複製月份</b></div><div class="db" id="cpBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="cpCancel">取消</button><button class="btn on" id="cpGo">複製</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const INIT={"v": 1, "sites": [{"name": "平安", "color": "#f6d8cb", "clinic": true, "event": false}, {"name": "岑海", "color": "#eef2c9", "clinic": false, "event": false}, {"name": "岱江", "color": "#d3f1cf", "clinic": false, "event": false}, {"name": "興中", "color": "#cff3e4", "clinic": false, "event": false}, {"name": "振寮", "color": "#cde0f3", "clinic": false, "event": false}, {"name": "江山", "color": "#d9ccf6", "clinic": false, "event": false}, {"name": "永安", "color": "#f3cdf1", "clinic": false, "event": false}, {"name": "新岑", "color": "#f5ced6", "clinic": false, "event": false}, {"name": "復興", "color": "#f6e4cc", "clinic": false, "event": false}, {"name": "北華", "color": "#dfeec6", "clinic": false, "event": false}, {"name": "水頭", "color": "#cdeed6", "clinic": false, "event": false}, {"name": "興中村", "color": "#cdf1ef", "clinic": false, "event": false}, {"name": "新店", "color": "#cfd9f5", "clinic": false, "event": false}, {"name": "官和", "color": "#e0cff3", "clinic": false, "event": false}, {"name": "考試", "color": "#f5cfe8", "clinic": false, "event": false}, {"name": "見龍", "color": "#f4d0cf", "clinic": false, "event": false}, {"name": "下寮", "color": "#f6f0cb", "clinic": false, "event": false}, {"name": "國姓", "color": "#dbf0c4", "clinic": false, "event": false}, {"name": "西安", "color": "#cff1dc", "clinic": false, "event": false}, {"name": "清禾", "color": "#d0d0f4", "clinic": true, "event": false}, {"name": "協會", "color": "#f4c9d3", "clinic": false, "event": false}, {"name": "成果", "color": "#dccdf4", "clinic": false, "event": true}, {"name": "藥局", "color": "#c6efe6", "clinic": true, "event": false}, {"name": "型厝", "color": "", "clinic": false, "event": false}, {"name": "龍港", "color": "", "clinic": false, "event": false}, {"name": "溪下", "color": "", "clinic": false, "event": false}, {"name": "雙", "color": "", "clinic": false, "event": false}, {"name": "圍潭", "color": "", "clinic": false, "event": false}, {"name": "開會", "color": "#f7cfe6", "clinic": false, "event": true}], "footer": "診所：【早】08:00–12:00、【午】14:00–18:00　|　據點：【早】08:00–12:00、【午】12:30–16:30", "months": {"2026-12": {"staff": ["高麗君", "翁美慧", "蔡雅安", "潘淑凰", "顏淑萍", "曾麗惠", "陳韻筑", "鍾文鶯", "林智仁", "黃千千", "蔡貞慧", "黃筱蘋", "李孟娟", "蔡芸樺", "徐暐達", "劉潤琴", "張淑貞", "蔡尚文", "袁子晏", "侯妙薇", "侯雅琳", "黃靚", "黃意筑", "黃相瑜", "黃尹慈", "許勻瑄"], "cells": {"高麗君": {"1": ["平安", "平安"], "2": ["型厝", "新店"], "3": ["休假", "休假"], "4": ["下寮", "下寮"], "5": ["平安", "平安"], "6": ["休假", "休假"], "7": ["下寮", "下寮"], "8": ["平安", "-"], "9": ["型厝", "新店"], "10": ["平安", "-"], "11": ["休假", "休假"], "12": ["平安", "平安"], "13": ["休假", "休假"], "15": ["平安", "平安"], "16": ["型厝", "新店"], "18": ["復興", "復興"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["-", "新店"], "22": ["休假", "休假"], "23": ["休假", "休假"], "24": ["休假", "休假"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "29": ["平安", "平安"], "31": ["休假", "休假"], "14": ["-", ""], "17": ["", "-"]}, "翁美慧": {"1": ["平安", "平安"], "2": ["", "官和"], "3": ["休假", "休假"], "4": ["平安", "平安"], "6": ["休假", "休假"], "7": ["平安", "平安"], "8": ["平安", "平安"], "9": ["見龍", "見龍"], "10": ["休假", "清禾"], "11": ["平安", ""], "12": ["清禾", ""], "13": ["休假", "休假"], "17": ["休假", "休假"], "18": ["平安", ""], "19": ["清禾", ""], "20": ["休假", "休假"], "21": ["清禾", ""], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["清禾", ""], "29": ["特休", "特休"], "30": ["特休", "特休"], "31": ["特休", "特休"], "22": ["-", ""]}, "蔡雅安": {"1": ["休假", "休假"], "2": ["龍港", "溪下"], "3": ["平安", "平安"], "4": ["雙", ""], "5": ["平安", "平安"], "6": ["休假", "休假"], "7": ["休假", "休假"], "8": ["休假", "休假"], "9": ["龍港", "溪下"], "10": ["下寮", "下寮"], "11": ["雙", "平安"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["見龍", "見龍"], "16": ["龍港", "溪下"], "17": ["平安", "平安"], "18": ["雙", "平安"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["休假", "休假"], "23": ["溪下", ""], "24": ["雙", "平安"], "25": ["休假", "休假"], "26": ["平安", "平安"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["休假", "休假"], "30": ["雙", ""], "31": ["清禾", "-"]}, "潘淑凰": {"1": ["西安", "西安"], "2": ["國姓", "國姓"], "3": ["平安", "平安"], "4": ["-", "下寮"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["休假", "休假"], "8": ["西安", "西安"], "9": ["國姓", "國姓"], "10": ["平安", "平安"], "11": ["-", "下寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["平安", "平安"], "15": ["西安", "西安"], "16": ["國姓", "國姓"], "17": ["平安", "平安"], "18": ["-", "下寮"], "19": ["平安", "平安"], "20": ["休假", "休假"], "21": ["平安", "平安"], "22": ["平安", "平安"], "23": ["國姓", "國姓"], "24": ["平安", "平安"], "25": ["休假", "休假"], "26": ["平安", "平安"], "27": ["休假", "休假"], "28": ["平安", "平安"], "29": ["平安", "平安"], "30": ["國姓", "國姓"], "31": ["平安", "平安"]}, "顏淑萍": {"1": ["復興", "岑海"], "2": ["圍潭", "江山"], "4": ["休假", "休假"], "5": ["休假", "休假"], "6": ["見龍", "見龍"], "7": ["休假", "休假"], "8": ["復興", "-"], "9": ["-", "圍潭"], "10": ["岑海", "-"], "11": ["休假", "休假"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["休假", "休假"], "16": ["復興", "見龍"], "17": ["休假", "休假"], "18": ["休假", "休假"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["西安", "西安"], "23": ["復興", ""], "24": ["休假", "休假"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["西安", "西安"]}, "曾麗惠": {"1": ["北華", "北華"], "2": ["興中", "興中"], "3": ["興中", "興中"], "4": ["振寮", "振寮"], "6": ["休假", "休假"], "7": ["岱江", "岱江"], "8": ["北華", "北華"], "9": ["興中", "-"], "10": ["振寮", "振寮"], "11": ["復興", "復興"], "12": ["平安", "平安"], "13": ["休假", "休假"], "14": ["水頭", "水頭"], "15": ["北華", "北華"], "16": ["協會", "協會"], "17": ["協會", "協會"], "18": ["協會", "協會"], "20": ["休假", "休假"], "21": ["協會", "協會"], "22": ["北華", "北華"], "23": ["協會", "協會"], "24": ["新店", "新店"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["協會", "協會"], "29": ["北華", "北華"], "30": ["協會", "協會"], "31": ["平安", "平安"]}, "陳韻筑": {"1": ["永安", "永安"], "2": ["江山", ""], "3": ["休假", "休假"], "4": ["休假", "休假"], "6": ["休假", "休假"], "7": ["興中", "興中"], "8": ["永安", "平安"], "9": ["江山", "江山"], "10": ["休假", "休假"], "11": ["江山", ""], "13": ["休假", "休假"], "14": ["考試", "考試"], "15": ["平安", "平安"], "16": ["見龍", "-"], "17": ["休假", "休假"], "18": ["官和", "官和"], "19": ["平安", "平安"], "20": ["休假", "休假"], "21": ["考試", "考試"], "22": ["平安", "平安"], "24": ["休假", "休假"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["平安", "平安"], "29": ["特休", "特休"], "30": ["特休", "特休"], "31": ["休假", "休假"], "23": ["", "-"]}, "鍾文鶯": {"1": ["江山", "江山"], "2": ["休假", "休假"], "3": ["江山", "江山"], "4": ["江山", "江山"], "5": ["江山", "江山"], "6": ["休假", "休假"], "7": ["江山", "江山"], "8": ["休假", "休假"], "9": ["休假", "休假"], "10": ["江山", "江山"], "11": ["江山", "江山"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["江山", "江山"], "15": ["江山", "江山"], "16": ["江山", "江山"], "17": ["江山", "江山"], "18": ["江山", "江山"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["江山", "江山"], "22": ["江山", "江山"], "23": ["江山", "江山"], "24": ["江山", "江山"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["江山", "江山"], "29": ["江山", "江山"], "30": ["江山", "江山"], "31": ["江山", "江山"]}, "林智仁": {"1": ["岱江", "岱江"], "2": ["岱江", "岱江"], "3": ["岱江", "岱江"], "4": ["岱江", "岱江"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["補休", "補休"], "8": ["岱江", "岱江"], "9": ["岱江", "岱江"], "10": ["岱江", "岱江"], "11": ["岱江", "岱江"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["岱江", "岱江"], "15": ["岱江", "岱江"], "16": ["岱江", "岱江"], "17": ["岱江", "岱江"], "18": ["岱江", "岱江"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["岱江", "岱江"], "22": ["岱江", "岱江"], "23": ["岱江", "岱江"], "24": ["岱江", "岱江"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["岱江", "岱江"], "29": ["岱江", "岱江"], "30": ["岱江", "岱江"], "31": ["岱江", "岱江"]}, "黃千千": {"1": ["岑海", "岑海"], "2": ["岑海", "岑海"], "3": ["岑海", "岑海"], "4": ["岑海", "岑海"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["岑海", "岑海"], "8": ["岑海", "岑海"], "9": ["岑海", "岑海"], "10": ["岑海", "岑海"], "11": ["岑海", "岑海"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["岑海", "岑海"], "15": ["岑海", "岑海"], "16": ["岑海", "岑海"], "17": ["岑海", "岑海"], "18": ["岑海", "岑海"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["岑海", "岑海"], "22": ["岑海", "岑海"], "23": ["岑海", "岑海"], "24": ["岑海", "岑海"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["岑海", "岑海"], "29": ["岑海", "岑海"], "30": ["岑海", "岑海"], "31": ["岑海", "岑海"]}, "蔡貞慧": {"5": ["休假", "休假"], "6": ["休假", "休假"], "8": ["興中", "興中"], "9": ["興中", "興中"], "10": ["興中", "興中"], "11": ["興中", "興中"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["興中", "興中"], "15": ["興中", "興中"], "16": ["興中", "興中"], "17": ["興中", "興中"], "18": ["興中", "興中"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["興中", "興中"], "22": ["興中", "興中"], "23": ["興中", "興中"], "24": ["興中", "興中"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["興中", "興中"], "29": ["興中", "興中"], "30": ["興中", "興中"], "31": ["興中", "興中"]}, "黃筱蘋": {"1": ["振寮", "振寮"], "2": ["振寮", "振寮"], "3": ["振寮", "振寮"], "4": ["興中", "興中"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["振寮", "振寮"], "8": ["振寮", "振寮"], "9": ["振寮", "振寮"], "10": ["振寮", "振寮"], "11": ["振寮", "振寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["振寮", "振寮"], "15": ["振寮", "振寮"], "16": ["振寮", "振寮"], "17": ["振寮", "振寮"], "18": ["振寮", "振寮"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["振寮", "振寮"], "22": ["振寮", "振寮"], "23": ["振寮", "振寮"], "24": ["振寮", "振寮"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["振寮", "振寮"], "29": ["振寮", "振寮"], "30": ["振寮", "振寮"], "31": ["振寮", "振寮"]}, "李孟娟": {"1": ["興中", "興中"], "2": ["永安", "永安"], "3": ["永安", "永安"], "4": ["永安", "永安"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["永安", "永安"], "8": ["永安", "永安"], "9": ["永安", "永安"], "10": ["永安", "永安"], "11": ["永安", "永安"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["永安", "永安"], "15": ["永安", "永安"], "16": ["永安", "永安"], "17": ["永安", "永安"], "18": ["永安", "永安"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["永安", "永安"], "22": ["永安", "永安"], "23": ["永安", "永安"], "24": ["永安", "永安"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["永安", "永安"], "29": ["永安", "永安"], "30": ["永安", "永安"], "31": ["永安", "永安"]}, "蔡芸樺": {"1": ["新岑", "新岑"], "2": ["新岑", "新岑"], "3": ["新岑", "新岑"], "4": ["新岑", "新岑"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["新岑", "新岑"], "8": ["新岑", "新岑"], "9": ["新岑", "新岑"], "10": ["新岑", "新岑"], "11": ["新岑", "新岑"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["新岑", "新岑"], "15": ["新岑", "新岑"], "16": ["新岑", "新岑"], "17": ["新岑", "新岑"], "18": ["新岑", "新岑"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["新岑", "新岑"], "22": ["新岑", "新岑"], "23": ["新岑", "新岑"], "24": ["新岑", "新岑"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["新岑", "新岑"], "29": ["新岑", "新岑"], "30": ["新岑", "新岑"], "31": ["新岑", "新岑"]}, "徐暐達": {"1": ["復興", "復興"], "2": ["復興", "復興"], "3": ["復興", "復興"], "4": ["復興", "復興"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["復興", "復興"], "8": ["復興", "復興"], "9": ["復興", "復興"], "10": ["復興", "復興"], "11": ["特休", "特休"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["復興", "復興"], "15": ["復興", "復興"], "16": ["復興", "復興"], "17": ["復興", "復興"], "18": ["特休", "特休"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["復興", "復興"], "22": ["復興", "復興"], "23": ["復興", "復興"], "24": ["復興", "復興"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["復興", "復興"], "29": ["復興", "復興"], "30": ["復興", "復興"], "31": ["復興", "復興"]}, "劉潤琴": {"1": ["水頭", "水頭"], "2": ["水頭", "水頭"], "3": ["水頭", "水頭"], "4": ["水頭", "水頭"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["水頭", "水頭"], "8": ["水頭", "水頭"], "9": ["水頭", "水頭"], "10": ["水頭", "水頭"], "11": ["水頭", "水頭"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["水頭", "水頭"], "16": ["水頭", "水頭"], "17": ["水頭", "水頭"], "18": ["水頭", "水頭"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["水頭", "水頭"], "22": ["水頭", "水頭"], "23": ["水頭", "水頭"], "24": ["水頭", "水頭"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["水頭", "水頭"], "29": ["水頭", "水頭"], "30": ["水頭", "水頭"], "31": ["水頭", "水頭"]}, "張淑貞": {"1": ["興中村", "興中村"], "2": ["興中村", "興中村"], "3": ["興中村", "興中村"], "4": ["興中村", "興中村"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["興中村", "興中村"], "8": ["興中村", "興中村"], "9": ["興中村", "興中村"], "10": ["興中村", "興中村"], "11": ["興中村", "興中村"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["興中村", "興中村"], "15": ["興中村", "興中村"], "16": ["興中村", "興中村"], "17": ["興中村", "興中村"], "18": ["興中村", "興中村"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["興中村", "興中村"], "22": ["興中村", "興中村"], "23": ["興中村", "興中村"], "24": ["興中村", "興中村"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["興中村", "興中村"], "29": ["興中村", "興中村"], "30": ["興中村", "興中村"], "31": ["興中村", "興中村"]}, "蔡尚文": {"1": ["新店", "新店"], "2": ["新店", "新店"], "3": ["新店", "新店"], "4": ["新店", "新店"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["新店", "新店"], "8": ["新店", "新店"], "9": ["新店", "新店"], "10": ["新店", "新店"], "11": ["新店", "新店"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["新店", "新店"], "15": ["新店", "新店"], "16": ["新店", "新店"], "17": ["新店", "新店"], "18": ["新店", "新店"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["新店", "新店"], "22": ["新店", "新店"], "23": ["新店", "新店"], "24": ["補休", "補休"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["新店", "新店"], "29": ["新店", "新店"], "30": ["新店", "新店"], "31": ["新店", "新店"]}, "袁子晏": {"1": ["官和", "官和"], "2": ["官和", "官和"], "3": ["官和", "官和"], "4": ["官和", "官和"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["官和", "官和"], "8": ["官和", "官和"], "9": ["官和", "官和"], "10": ["官和", "官和"], "11": ["官和", "官和"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["官和", "官和"], "15": ["官和", "官和"], "16": ["官和", "官和"], "17": ["官和", "官和"], "18": ["補休", "補休"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["官和", "官和"], "22": ["官和", "官和"], "23": ["官和", "官和"], "24": ["官和", "官和"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["官和", "官和"], "29": ["官和", "官和"], "30": ["官和", "官和"], "31": ["官和", "官和"]}, "侯妙薇": {"1": ["考試", "考試"], "2": ["考試", "考試"], "3": ["考試", "考試"], "4": ["考試", "考試"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["考試", "考試"], "8": ["考試", "考試"], "9": ["考試", "考試"], "10": ["考試", "考試"], "11": ["考試", "考試"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["特休", "特休"], "15": ["考試", "考試"], "16": ["考試", "考試"], "17": ["考試", "考試"], "18": ["考試", "考試"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["特休", "特休"], "22": ["考試", "考試"], "23": ["考試", "考試"], "24": ["考試", "考試"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["考試", "考試"], "29": ["考試", "考試"], "30": ["考試", "考試"], "31": ["考試", "考試"]}, "侯雅琳": {"1": ["見龍", "見龍"], "2": ["見龍", "見龍"], "3": ["見龍", "見龍"], "4": ["特休", "特休"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["見龍", "見龍"], "8": ["見龍", "見龍"], "9": ["特休", "特休"], "10": ["見龍", "見龍"], "11": ["見龍", "見龍"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["見龍", "見龍"], "15": ["特休", "特休"], "16": ["特休", "特休"], "17": ["見龍", "見龍"], "18": ["見龍", "見龍"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["見龍", "見龍"], "22": ["見龍", "見龍"], "23": ["見龍", "見龍"], "24": ["見龍", "見龍"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["見龍", "見龍"], "29": ["見龍", "見龍"], "30": ["見龍", "見龍"], "31": ["見龍", "見龍"]}, "黃靚": {"1": ["下寮", "下寮"], "2": ["下寮", "下寮"], "3": ["下寮", "下寮"], "4": ["特休", "特休"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["特休", "特休"], "8": ["下寮", "下寮"], "9": ["下寮", "下寮"], "10": ["特休", "特休"], "11": ["下寮", "下寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["下寮", "下寮"], "15": ["下寮", "下寮"], "16": ["下寮", "下寮"], "17": ["下寮", "下寮"], "18": ["下寮", "下寮"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["下寮", "下寮"], "22": ["下寮", "下寮"], "23": ["下寮", "下寮"], "24": ["下寮", "下寮"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["下寮", "下寮"], "29": ["下寮", "下寮"], "30": ["下寮", "下寮"], "31": ["下寮", "下寮"]}, "黃意筑": {"1": ["藥局", "藥局"], "3": ["藥局", "藥局"], "4": ["平安", "平安"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["平安", "平安"], "8": ["藥局", "藥局"], "10": ["藥局", "藥局"], "11": ["平安", "平安"], "12": ["藥局", "藥局"], "13": ["休假", "休假"], "14": ["平安", "平安"], "15": ["藥局", "藥局"], "17": ["藥局", "藥局"], "18": ["平安", "平安"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["平安", "平安"], "22": ["藥局", "藥局"], "24": ["藥局", "藥局"], "25": ["休假", "休假"], "26": ["藥局", "藥局"], "27": ["休假", "休假"], "28": ["藥局", "藥局"], "29": ["休假", "休假"], "30": ["休假", "休假"], "31": ["休假", "休假"]}, "黃相瑜": {"1": ["", "清禾"], "3": ["", "清禾"], "4": ["", "清禾"], "6": ["休假", "休假"], "7": ["", "清禾"], "8": ["", "清禾"], "10": ["休假", "休假"], "11": ["", "清禾"], "13": ["休假", "休假"], "14": ["", "清禾"], "15": ["", "清禾"], "17": ["", "清禾"], "18": ["", "清禾"], "22": ["休假", "休假"], "24": ["", "清禾"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["", "清禾"], "29": ["", "清禾"], "31": ["", "清禾"]}, "黃尹慈": {"1": ["清禾", ""], "2": ["清禾", ""], "3": ["清禾", ""], "4": ["清禾", ""], "5": ["清禾", ""], "6": ["休假", "休假"], "7": ["清禾", ""], "8": ["清禾", ""], "9": ["清禾", ""], "10": ["清禾", ""], "11": ["休假", "休假"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["清禾", ""], "15": ["清禾", ""], "16": ["清禾", ""], "17": ["清禾", ""], "18": ["清禾", ""], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["清禾", ""], "23": ["清禾", ""], "24": ["清禾", ""], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["清禾", ""], "31": ["休假", "休假"]}, "許勻瑄": {"1": ["清禾", "清禾"], "2": ["清禾", "清禾"], "3": ["清禾", "清禾"], "4": ["清禾", "清禾"], "5": ["清禾", ""], "6": ["休假", "休假"], "7": ["清禾", "清禾"], "8": ["清禾", "清禾"], "9": ["清禾", ""], "10": ["清禾", "清禾"], "11": ["清禾", "清禾"], "12": ["清禾", ""], "13": ["休假", "休假"], "14": ["清禾", "清禾"], "15": ["清禾", "清禾"], "16": ["清禾", "清禾"], "17": ["清禾", "清禾"], "18": ["清禾", "清禾"], "19": ["清禾", ""], "20": ["休假", "休假"], "21": ["清禾", "清禾"], "22": ["清禾", "清禾"], "23": ["清禾", "清禾"], "24": ["清禾", "清禾"], "25": ["休假", "休假"], "26": ["請假", "請假"], "27": ["休假", "休假"], "28": ["清禾", "清禾"], "29": ["清禾", "清禾"], "30": ["清禾", ""], "31": ["清禾", "清禾"]}}, "notes": [{"id": "n1", "text": "12/4　見龍停課補12/6"}, {"id": "n2", "text": "12/5　江山補課"}, {"id": "n3", "text": "12/8　江山停課"}]}}};
+const KEY="roster_app_v1",RKEY="roster_app_rules_v1";
+const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0"),W="日一二三四五六";
+const LV=["特休","補休","請假"],OFF="休假";
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(!S||!S.months)S=JSON.parse(JSON.stringify(INIT));
+let RULES=null;try{RULES=JSON.parse(localStorage.getItem(RKEY)||"null")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveRules(){try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}}
+const now=new Date();let cur=now.getFullYear()+"-"+p2(now.getMonth()+1);
+let brush="平安",mode="half",stroke=null,undoS=[],redoS=[],badSet=new Set();
+const siteOf=n=>S.sites.find(s=>s.name===n);
+const isSpecial=v=>v===OFF||LV.includes(v);
+const emp=v=>!v||v==="-";
+function ym2(y,m){return y+"-"+p2(m)}
+function parseYM(ym){const[a,b]=ym.split("-").map(Number);return{y:a,m:b}}
+function dimOf(ym){const{y,m}=parseYM(ym);return new Date(y,m,0).getDate()}
+function dowOf(ym,d){const{y,m}=parseYM(ym);return new Date(y,m-1,d).getDay()}
+function mon(ym){ym=ym||cur;if(!S.months[ym]){ // 新月份：沿用最近一個月份的員工名單
+  const keys=Object.keys(S.months).sort();let base=keys.filter(k=>k<ym).pop()||keys[0];
+  S.months[ym]={staff:base?S.months[base].staff.slice():[],cells:{},notes:[]};}
+ return S.months[ym]}
+function get(n,d){const c=(mon().cells[n]||{})[d];return c?[c[0]||"",c[1]||""]:["",""]}
+function put(n,d,a,p){const M=mon();if(!a&&!p){if(M.cells[n]){delete M.cells[n][d]}return}(M.cells[n]=M.cells[n]||{})[d]=[a,p]}
+/* ---------- 顯示 ---------- */
+function chipHTML(v,full){
+ if(v==="-")return`<span class="chip nw"></span>`;
+ if(v===OFF||LV.includes(v))return`<span class="chip lv">${v}</span>`;
+ const s=siteOf(v);const bg=s&&s.color?`background:${s.color}`:"";
+ return`<span class="chip${s&&s.event?" ev":""}" style="${bg}${s&&s.clinic&&v==="藥局"?";font-weight:700":""}">${v}</span>`}
+function cellHTML(n,d){
+ const[a,p]=get(n,d);let inner;
+ if(a&&a===p)inner=`<div class="h f">${chipHTML(a,1)}</div>`;
+ else inner=`<div class="h am">${a?chipHTML(a):""}</div><div class="h pm">${p?chipHTML(p):""}</div>`;
+ return inner+`<i class="hit am" data-h="am"></i><i class="hit pm" data-h="pm"></i>`}
+function render(){
+ const M=mon(),{y,m}=parseYM(cur),dim=dimOf(cur);
+ $("mlabel").textContent=`${y}年${m}月`;
+ const legend=S.sites.map(s=>`<span class="lg" style="background:${s.color||"#fff"};${s.color?"":"box-shadow:inset 0 0 0 1px #d5d8dd;"}${s.clinic&&s.name==="藥局"?"font-weight:700":""}">${s.name}</span>`).join("")+`<span class="lg" style="background:#fbdca9;font-weight:700">${OFF}／特休／補休／請假</span>`;
+ const notes=M.notes.map(x=>`<span class="note">${x.text}<i class="noprint" data-nd="${x.id}" title="刪除">✕</i></span>`).join("")+`<button class="btn sm noprint" id="addNote">＋備註</button>`;
+ let h=`<h1 class="ttl">${y-1911}年${m}月份 班表</h1><div class="legend">${legend}</div><div class="notes">${notes}</div>`;
+ h+=`<table class="t" id="tb"><thead><tr><th>日期</th>${M.staff.map(n=>`<th data-sn="${n}" title="${brush===""?"用掃把點＝清除整月；長按＝清除整月":"長按＝用目前筆刷填滿本月平日（不含週六日）"}">${n}<i class="xedit noprint" data-xe="${n}" title="編輯欄位（改名／移動）">✎</i><i class="xdel noprint" data-xd="${n}" title="刪除這位老師">✕</i></th>`).join("")}</tr></thead><tbody>`;
+ for(let d=1;d<=dim;d++){
+  const w=dowOf(cur,d),we=w===0||w===6;
+  const allOff=M.staff.length&&M.staff.every(n=>{const[a,p]=get(n,d);return a===OFF&&p===OFF});
+  h+=`<tr class="${we?"we":""} ${allOff?"cp":""}" data-d="${d}"><td class="dt ${we?"we":""}">${d}${W[w]}</td>`+M.staff.map(n=>`<td class="c${badSet.has(n+"|"+d)?" bad":""}" data-n="${n}" data-d="${d}">${cellHTML(n,d)}</td>`).join("")+"</tr>"}
+ h+=`</tbody></table><div class="foot">${S.footer||""}</div>`;
+ $("paper").innerHTML=h;$("undo").disabled=!undoS.length;$("redo").disabled=!redoS.length;fit();
+}
+function fit(){const pa=$("paper"),sc=pa.parentElement,n=Math.max(mon().staff.length,1),dw=56;
+ const avail=sc.clientWidth-16-2,cw=Math.max(36,Math.min(96,Math.floor((avail-dw)/n)));
+ const st=pa.style;st.setProperty("--dw",dw+"px");st.setProperty("--cw",cw+"px");st.setProperty("--tw",(dw+cw*n)+"px");
+ const fh=Math.max(10,Math.min(16,(cw-6)/3.1)),fc=Math.max(9,Math.min(14,(cw-4)/3.3));
+ st.setProperty("--fh",fh.toFixed(1)+"px");st.setProperty("--fc",fc.toFixed(1)+"px");st.setProperty("--fc2",Math.min(12.5,fc).toFixed(1)+"px")}
+window.addEventListener("resize",fit);
+function palette(){
+ const items=S.sites.map(s=>({v:s.name,bg:s.color||"#fff",b:s.clinic&&s.name==="藥局"}));
+ items.push({v:OFF,bg:"#fbdca9",b:1},{v:"特休",bg:"#fbdca9",b:1},{v:"補休",bg:"#fbdca9",b:1},{v:"請假",bg:"#fbdca9",b:1},{v:"-",bg:"#fff",fg:"#111",b:1,txt:"— 無班"},{v:"",bg:"#fff",txt:"🧹 清除"});
+ $("pal").innerHTML=items.map(i=>`<span class="pill${brush===i.v?" sel":""}" data-v="${i.v}" style="background:${i.bg};${i.fg?"color:"+i.fg+";":""}${i.b?"font-weight:700":""}">${i.txt||i.v}</span>`).join("");
+ $("paper").classList.toggle("clr",brush==="")}
+/* ---------- 刷子 ---------- */
+function snap(n,d){const k=n+"|"+d;if(!stroke.snap.has(k)){const c=(mon().cells[n]||{})[d];stroke.snap.set(k,c?c.slice():null)}}
+function paint(td,half){
+ const n=td.dataset.n,d=+td.dataset.d,[a,p]=get(n,d);
+ const target=mode==="full"?["am","pm"]:[half];
+ if(stroke.erase===undefined){stroke.erase=!!brush&&target.every(h=>(h==="am"?a:p)===brush)}
+ const val=stroke.erase?"":brush;
+ snap(n,d);let na=a,np=p;
+ if(target.includes("am"))na=val;if(target.includes("pm"))np=val;
+ if(na===a&&np===p)return;
+ put(n,d,na,np);stroke.n++;td.innerHTML=cellHTML(n,d)}
+function endStroke(){
+ const st=stroke;stroke=null;if(!st)return;
+ if(st.n){undoS.push(st.snap);if(undoS.length>60)undoS.shift();redoS=[];save();}
+ $("msg").textContent=st.n?`已更新 ${st.n} 個格子`+(st.erase?"（取消）":""):"";
+ render();check()}
+function applySnap(snapMap){const inv=new Map();
+ snapMap.forEach((old,k)=>{const[n,d]=k.split("|");const c=(mon().cells[n]||{})[d];inv.set(k,c?c.slice():null);
+  if(old)(mon().cells[n]=mon().cells[n]||{})[d]=old.slice();else if(mon().cells[n])delete mon().cells[n][d]});return inv}
+function undo(){const s=undoS.pop();if(!s)return;redoS.push(applySnap(s));save();render();check()}
+function redo(){const s=redoS.pop();if(!s)return;undoS.push(applySnap(s));save();render();check()}
+/* ---------- 規則檢查（匯入 pbm.html 規則檔）---------- */
+const stripLV=n=>String(n).replace(/[里村]$/,"");
+function rSite(name){if(!RULES||!name)return null;const L=RULES.sites;let c=L.filter(x=>x.name===name);
+ if(!c.length){c=L.filter(x=>stripLV(x.name)===stripLV(name));if(c.length>1&&!/[里村]$/.test(name)){const li=c.filter(x=>x.name.endsWith("里"));if(li.length===1)c=li}
+  if(c.length!==1&&name.length>=2)c=L.filter(x=>x.name.includes(name)||name.includes(x.name))}
+ return c.length===1?c[0]:null}
+let RUNK=[];
+function check(){
+ const box=$("rb");badSet=new Set();RUNK=[];
+ if(!RULES){box.className="rb";box.innerHTML='<div class="rt"><b>規則檢查</b><span class="sm">尚未匯入規則檔，匯入後會即時檢查衝突</span><button class="btn sm" id="rimp">匯入規則檔</button></div>';$("rimp").onclick=()=>$("fr").click();return}
+ const M=mon(),dim=dimOf(cur),HN={am:"上午",pm:"下午"},unT=new Set(),unS=new Set(),res=[];
+ const staffBy={};RULES.staff.forEach(s=>{staffBy[s.name]=s;(s.aliases||[]).forEach(a=>{if(!staffBy[a])staffBy[a]=s})});
+ const hol={};RULES.holidays.forEach(h=>hol[h.date]=h.name);
+ const clo=new Set((RULES.closures||[]).map(c=>c.site+"|"+c.date+"|"+c.half));
+ const occ={};
+ const push=(t,sev,d,h,who,site,msg)=>{res.push({t,sev,d,h,who,site,msg});if(sev==="bad"&&who)badSet.add(who+"|"+d)};
+ M.staff.forEach(n=>{if(!staffBy[n])unS.add(n)});
+ for(let d=1;d<=dim;d++){const ds=`${cur}-${p2(d)}`,w=dowOf(cur,d);
+  M.staff.forEach(n=>{const sp=staffBy[n];["am","pm"].forEach((h,k)=>{const v=get(n,d)[k];if(emp(v)||isSpecial(v))return;
+   const s0=siteOf(v);if(s0&&s0.event)return;const st=rSite(v);if(!st){unT.add(v);return}
+   ((occ[st.name]=occ[st.name]||{})[d]=occ[st.name][d]||{am:[],pm:[]})[h].push(n);
+   const slot=st.days?st.days[w]:null;
+   if(st.days){if(!slot)push("非營運","bad",d,h,n,st.name,`${n} 排在「${st.name}」，但該地點週${W[w]}不營運`);
+    else if((slot==="am"&&h==="pm")||(slot==="pm"&&h==="am"))push("非營運","bad",d,h,n,st.name,`${n} 排在「${st.name}」${HN[h]}，但該地點週${W[w]}只營運${HN[slot]}`);
+    if(hol[ds]&&!st.isClinic)push("非營運","bad",d,h,n,st.name,`${n} 排在「${st.name}」，但 ${ds.slice(5)} 是國定假日（${hol[ds]}）`)}
+   if(st.isClinic&&clo.has(st.name+"|"+ds+"|"+h))push("非營運","bad",d,h,n,st.name,`${n} 排在「${st.name}」${HN[h]}，但該時段臨時休診`);
+   if(sp&&sp.type!=="both"&&((st.isClinic&&sp.type==="station")||(!st.isClinic&&sp.type==="clinic")))push("類型","bad",d,h,n,st.name,`${n} 上班類型是${sp.type==="clinic"?"只上診所":"只上據點"}，卻排在${st.isClinic?"診所":"據點"}「${st.name}」`)})})}
+ RULES.sites.forEach(st=>{const mains=st.mainStaff||[];if(!st.days||st.requireStaff===false||(!occ[st.name]&&!mains.length))return;
+  for(let d=1;d<=dim;d++){const ds=`${cur}-${p2(d)}`,w=dowOf(cur,d),slot=st.days[w];if(!slot||(hol[ds]&&!st.isClinic))continue;
+   (slot==="full"?["am","pm"]:[slot]).forEach(h=>{if(st.isClinic&&clo.has(st.name+"|"+ds+"|"+h))return;
+    const here=(occ[st.name]&&occ[st.name][d]&&occ[st.name][d][h])||[];
+    const absent=mains.filter(m=>!here.some(x=>x===m||(staffBy[x]||x)===(staffBy[m]||m)));
+    const why=m=>{if(!M.staff.includes(m))return"不在本月名單";const v=get(m,d)[h==="am"?0:1];return v===OFF?"休假":LV.includes(v)?"請假":emp(v)?"未排班":"排在「"+v+"」"};
+    if(!here.length)push("沒人","bad",d,h,"",st.name,`「${st.name}」${HN[h]}營運但沒有任何人`+(mains.length?`（專職 ${mains.map(m=>m+"："+why(m)).join("、")}）`:""));
+    else if(mains.length&&absent.length===mains.length)push("專職","w",d,h,absent[0],st.name,`「${st.name}」${HN[h]}專職 ${absent.map(m=>m+"（"+why(m)+"）").join("、")} 未到班，現由 ${here.join("、")} 代班`)})}});
+ res.sort((a,b)=>a.d-b.d||(a.h<b.h?-1:1));RUNK=res;
+ const cnt={};res.forEach(r=>cnt[r.t]=(cnt[r.t]||0)+1);
+ const TT={非營運:"非營運日／假日／休診",類型:"上班類型不符",專職:"專職未到班（有代班）",沒人:"營運日沒人"};
+ const miss=[unS.size?`規則檔找不到的人員：${[...unS].join("、")}`:"",unT.size?`規則檔找不到的地點（未檢查）：${[...unT].join("、")}`:""].filter(Boolean).join("　");
+ box.className="rb "+(res.length?"bad":"ok");
+ box.innerHTML=`<div class="rt"><b>${res.length?"⚠ 發現 "+res.length+" 項衝突":"✅ 未發現衝突"}</b><span class="sm">${Object.keys(cnt).map(k=>TT[k]+" "+cnt[k]).join("、")}</span><button class="btn sm" id="rimp">重新匯入</button><button class="btn sm" id="rclr">清除規則</button></div>`+(miss?`<div class="sm">${miss}</div>`:"")+
+  (res.length?`<details${res.length<=10?" open":""}><summary>衝突清單（點一項跳到該日期）</summary>${res.slice(0,300).map((r,i)=>`<button class="it ${r.sev==="w"?"w":""}" data-i="${i}"><b>${cur.slice(5)}/${r.d}（${W[dowOf(cur,r.d)]}）${HN[r.h]}・${TT[r.t]}</b><br>${r.msg}</button>`).join("")}</details>`:"");
+ $("rimp").onclick=()=>$("fr").click();$("rclr").onclick=()=>{if(confirm("清除已匯入的規則檔？")){RULES=null;saveRules();check();render()}};
+ box.querySelectorAll(".it").forEach(b=>b.onclick=()=>{const r=RUNK[+b.dataset.i];const tr=document.querySelector(`#tb tr[data-d="${r.d}"]`);if(!tr)return;tr.scrollIntoView({block:"center",behavior:"smooth"});
+  const td=r.who?tr.querySelector(`td.c[data-n="${r.who}"]`):null;if(td){td.classList.remove("flash");void td.offsetWidth;td.classList.add("flash")}});
+ // 更新格子的紅框（不重畫整張表）
+ document.querySelectorAll("#tb td.c").forEach(td=>td.classList.toggle("bad",badSet.has(td.dataset.n+"|"+td.dataset.d)));
+}
+/* ---------- Excel 匯出／匯入（欄位同 pbm.html：日期、員工、地點、開始、結束、狀態）---------- */
+function halfTimes(site,h){const cl=siteOf(site)&&siteOf(site).clinic;
+ return{am:["08:00","12:00"],pm:cl?["14:00","18:00"]:["12:30","16:30"],full:cl?["08:00","18:00"]:["08:00","16:30"]}[h]}
+function rowsOfMonth(ym){const M=S.months[ym];const rows=[],leaves=[];if(!M)return{rows,leaves};
+ const dim=dimOf(ym);
+ M.staff.forEach(n=>{for(let d=1;d<=dim;d++){const c=(M.cells[n]||{})[d];if(!c)continue;const[a,p]=[c[0]||"",c[1]||""],ds=`${ym}-${p2(d)}`;
+  const pushS=(site,h)=>{const t=halfTimes(site,h);rows.push({日期:ds,員工:n,地點:site,開始:t[0],結束:t[1],狀態:"草稿"})};
+  if(!emp(a)&&a===p&&!isSpecial(a))pushS(a,"full");
+  else{if(!emp(a)&&!isSpecial(a))pushS(a,"am");if(!emp(p)&&!isSpecial(p))pushS(p,"pm")}
+  const lv=[a,p].find(x=>LV.includes(x));if(lv)leaves.push({日期:ds,員工:n,假別:lv+((a!==p)?(a===lv?"（上午）":"（下午）"):"")});}});
+ return{rows,leaves}}
+function exportXlsx(){if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗（需要網路連線）");return}
+ const{rows,leaves}=rowsOfMonth(cur);const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows,{header:["日期","員工","地點","開始","結束","狀態"]}),"排班");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(leaves,{header:["日期","員工","假別"]}),"請假");
+ XLSX.writeFile(wb,`班表_${cur}.xlsx`)}
+function pickSite(name){let s=S.sites.find(x=>x.name===name);if(s)return s;
+ const c=S.sites.filter(x=>stripLV(x.name)===stripLV(name));if(c.length===1)return c[0];
+ const d=S.sites.filter(x=>x.name.includes(name)||name.includes(x.name));if(d.length===1&&name.length>=2)return d[0];return null}
+function importRows(sheetRows,leaveRows){const rep={set:0,newSites:[],newStaff:[],bad:0};
+ const apply=(ds,n,a,p)=>{const m=ds.slice(0,7),d=+ds.slice(8,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){rep.bad++;return}
+  const M=mon(m);if(!M.staff.includes(n)){M.staff.push(n);rep.newStaff.push(n)}
+  const c=(M.cells[n]||{})[d]||["",""];const na=a===null?c[0]:a,np=p===null?c[1]:p;(M.cells[n]=M.cells[n]||{})[d]=[na,np];rep.set++};
+ (sheetRows||[]).forEach(r=>{const ds=String(r["日期"]||"").trim().slice(0,10).replace(/\//g,"-"),n=String(r["員工"]||"").trim(),sn=String(r["地點"]||"").trim();
+  if(!ds||!n||!sn){rep.bad++;return}
+  let s=pickSite(sn);if(!s){s={name:sn,color:"#e8e8ee",clinic:false,event:false};S.sites.push(s);rep.newSites.push(sn)}
+  const st=String(r["開始"]||"08:00").slice(0,5),en=String(r["結束"]||"16:30").slice(0,5);
+  const am=st<"12:00",pm=en>"12:00";apply(ds,n,am?s.name:null,pm?s.name:null)});
+ (leaveRows||[]).forEach(r=>{const ds=String(r["日期"]||"").trim().slice(0,10).replace(/\//g,"-"),n=String(r["員工"]||"").trim(),t=String(r["假別"]||"");
+  const lab=LV.find(x=>t.includes(x));if(!ds||!n||!lab){rep.bad++;return}
+  apply(ds,n,t.includes("下午")?null:lab,t.includes("上午")?null:lab)});
+ save();return rep}
+$("fx").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗（需要網路連線）");return}
+ const r=new FileReader();r.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:"array"});
+  const sh=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:""}):[];
+  const rows=sh("排班"),lv=sh("請假");
+  if(!confirm(`將匯入 ${rows.length} 筆排班、${lv.length} 筆請假，會覆蓋同一人同一天被匯入到的上午／下午。要繼續嗎？`))return;
+  const rep=importRows(rows,lv);palette();render();check();
+  $("msg").textContent=`已匯入 ${rep.set} 格`+(rep.newSites.length?`；新增地點：${rep.newSites.join("、")}`:"")+(rep.newStaff.length?`；新增員工欄：${[...new Set(rep.newStaff)].join("、")}`:"")+(rep.bad?`；略過 ${rep.bad} 筆`:"")}catch(err){alert("匯入失敗："+(err&&err.message||err))}};r.readAsArrayBuffer(f)};
+/* ---------- 規則檔 ---------- */
+$("bRule").onclick=()=>$("fr").click();
+$("fr").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.format!=="pbm-rules"||!Array.isArray(j.sites)||!Array.isArray(j.staff))throw 0;j.holidays=j.holidays||[];j.closures=j.closures||[];RULES=j;saveRules();check();render()}catch(x){alert("這不是有效的規則檔（需為 pbm-rules 格式的 JSON）")}};r.readAsText(f)};
+/* ---------- PNG 匯出（用 canvas 照版面重畫）---------- */
+function exportPng(){
+ const M=mon(),{y,m}=parseYM(cur),dim=dimOf(cur),FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',SC=2;
+ const colW=84,dateW=80,pad=36,headH=54;const cols=M.staff.length;const tw=dateW+cols*colW,Wd=tw+pad*2;
+ const mc=document.createElement("canvas").getContext("2d");mc.font=`14px ${FONT}`;
+ const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ // 先量測圖例與備註需要幾列
+ const flow=(items,font)=>{mc.font=font;let x=0,rows=1;const pos=[];items.forEach(t=>{const w=mc.measureText(t).width+24;if(x+w>tw){rows++;x=0}pos.push({x,r:rows-1,w});x+=w+8});return{pos,rows}};
+ const LGALL=OFF+"／特休／補休／請假",lgItems=S.sites.map(s=>s.name).concat([LGALL]);const lg=flow(lgItems,`14px ${FONT}`);
+ const nt=flow(M.notes.map(n=>n.text),`14px ${FONT}`);
+ const rowH=d=>{const allOff=M.staff.length&&M.staff.every(n=>{const[a,p]=get(n,d);return a===OFF&&p===OFF});return allOff?32:46};
+ let th=headH;for(let d=1;d<=dim;d++)th+=rowH(d);
+ const topH=60+lg.rows*34+(M.notes.length?nt.rows*34:0)+10;const Ht=pad+topH+th+50+pad/2;
+ const cv=document.createElement("canvas");cv.width=Wd*SC;cv.height=Ht*SC;const c=cv.getContext("2d");c.scale(SC,SC);
+ c.fillStyle="#fff";c.fillRect(0,0,Wd,Ht);c.textBaseline="middle";
+ c.fillStyle="#1f2430";c.font=`bold 30px ${FONT}`;c.textAlign="left";c.fillText(`${y-1911}年${m}月份 班表`,pad,pad+18);
+ let yy=pad+54;
+ const chipBox=(x,yv,w,h,txt,bg,fg,bold,fs)=>{if(bg){rr(c,x,yv,w,h,Math.min(9,h/2.4));c.fillStyle=bg;c.fill()}c.fillStyle=fg||"#2b2f3a";c.font=`${bold?"bold ":""}${fs||14}px ${FONT}`;c.textAlign="center";c.fillText(txt,x+w/2,yv+h/2+1)};
+ lgItems.forEach((t,i)=>{const p=lg.pos[i],s=siteOf(t);const bg=t===LGALL?"#fbdca9":(s&&s.color)||null;
+  if(!bg){rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#d5d8dd";c.stroke()}
+  chipBox(pad+p.x,yy+p.r*34,p.w,26,t,bg,null,t===LGALL||t==="藥局")});
+ yy+=lg.rows*34;
+ if(M.notes.length){M.notes.forEach((n,i)=>{const p=nt.pos[i];rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#cfd3d9";c.lineWidth=1;c.stroke();chipBox(pad+p.x,yy+p.r*34,p.w,26,n.text,null,"#1f2430")});yy+=nt.rows*34}
+ yy+=6;const x0=pad;
+ // 表頭
+ c.strokeStyle="#e4e6ea";c.lineWidth=1;
+ c.fillStyle="#1f2430";c.font=`bold 19px ${FONT}`;c.textAlign="center";c.fillText("日期",x0+dateW/2,yy+headH/2);
+ M.staff.forEach((n,i)=>c.fillText(n,x0+dateW+i*colW+colW/2,yy+headH/2));
+ let ry=yy+headH;
+ const line=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+ for(let d=1;d<=dim;d++){const h=rowH(d),w=dowOf(cur,d),we=w===0||w===6;
+  if(we){c.fillStyle="#fdf0ee";c.fillRect(x0,ry,tw,h)}
+  c.fillStyle=we?"#d6483f":"#1f2430";c.font=`bold 18px ${FONT}`;c.textAlign="left";c.fillText(`${d}${W[w]}`,x0+10,ry+h/2+1);
+  M.staff.forEach((n,i)=>{const[a,p]=get(n,d),cx=x0+dateW+i*colW;
+   const draw=(v,yv,hh,fs)=>{if(v==="-"){c.fillStyle="#111";const lw=Math.min(24,colW*0.3);c.fillRect(cx+colW/2-lw/2,yv+hh/2-1,lw,2)}else if(v===OFF||LV.includes(v))chipBox(cx+4,yv,colW-8,hh,v,"#fbdca9",null,1,fs);
+    else{const s=siteOf(v);chipBox(cx+4,yv,colW-8,hh,v,s&&s.color||null,null,s&&(s.event||v==="藥局"),fs)}};
+   const dsh=(yc)=>{c.fillStyle="#9aa0a9";c.font=`13px ${FONT}`;c.textAlign="center";c.fillText("—",cx+colW/2,yc)};
+   if(a&&a===p)draw(a,ry+4,h-8,17);
+   else{const hh=(h-8)/2;if(a)draw(a,ry+4,hh,14);
+    if(p)draw(p,ry+4+hh,hh,14)}});
+  c.strokeStyle="#e4e6ea";line(x0,ry+h,x0+tw,ry+h);ry+=h}
+ c.strokeStyle="#e4e6ea";for(let i=0;i<=cols;i++)line(x0+dateW+i*colW,yy,x0+dateW+i*colW,ry);line(x0,yy,x0,ry);line(x0,yy,x0+tw,yy);line(x0,yy+headH,x0+tw,yy+headH);
+ c.fillStyle="#7a808c";c.font=`14px ${FONT}`;c.textAlign="left";c.fillText(S.footer||"",pad,ry+26);
+ cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${y-1911}年${m}月份班表.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},"image/png")}
+/* ---------- 列印 A4 ---------- */
+function fitPrint(on){const p=$("paper");if(!on){p.style.zoom="";return}
+ p.style.zoom="";const tw=p.scrollWidth,th=p.scrollHeight,pw=1123-60,ph=794-60;p.style.zoom=Math.min(pw/tw,ph/th,1)*0.93}
+window.addEventListener("beforeprint",()=>fitPrint(true));window.addEventListener("afterprint",()=>fitPrint(false));
+/* ---------- 設定視窗 ---------- */
+let dtab="staff";
+function openDlg(t){dtab=t||dtab;drawDlg();$("dlg").showModal()}
+function drawDlg(){
+ $("dh").innerHTML=[["staff","本月員工欄"],["site","地點與顏色"],["etc","其他"]].map(([k,t])=>`<button class="btn ${dtab===k?"on":""}" data-t="${k}">${t}</button>`).join("");
+ const M=mon();let h="";
+ if(dtab==="staff"){h=`<div class="sm">${cur} 的員工欄位（新月份會沿用上個月的名單）。改名會一起改班表內容。</div>`+M.staff.map((n,i)=>`<div class="row"><input type="text" value="${n}" data-ren="${i}"><button class="btn sm" data-up="${i}">↑</button><button class="btn sm" data-dn="${i}">↓</button><button class="btn sm" data-del="${i}">刪除</button></div>`).join("")+`<div class="row"><input type="text" id="newStaff" placeholder="新增員工姓名"><button class="btn sm" id="addStaff">新增</button></div>`}
+ if(dtab==="site"){h=S.sites.map((s,i)=>`<div class="row"><input type="text" value="${s.name}" data-sn="${i}"><input type="color" value="${s.color||"#ffffff"}" data-sc="${i}"><label><input type="checkbox" data-scl="${i}" ${s.clinic?"checked":""}> 診所</label><label><input type="checkbox" data-sev="${i}" ${s.event?"checked":""}> 活動</label><button class="btn sm" data-sdel="${i}">刪除</button></div>`).join("")+`<div class="row"><input type="text" id="newSite" placeholder="新增地點名稱"><button class="btn sm" id="addSite">新增</button></div><div class="sm">「診所」決定匯出 Excel 的時段（早 08:00–12:00、午 14:00–18:00；據點午為 12:30–16:30）；「活動」（成果、開會）不參與規則檢查。</div>`}
+ if(dtab==="etc"){h=`<div class="sm">表格下方的說明文字</div><textarea id="footTxt" rows="2">${S.footer||""}</textarea><div class="row" style="margin-top:10px"><button class="btn" id="clrMonth">清空 ${cur} 整月班表</button><button class="btn" id="resetAll">還原成初始資料（清除所有月份）</button></div>`}
+ $("db").innerHTML=h}
+$("dh").onclick=e=>{const t=e.target.dataset.t;if(t){dtab=t;drawDlg()}};
+$("dclose").onclick=()=>{$("dlg").close();palette();render();check()};
+$("db").onchange=e=>{const t=e.target,M=mon(),ds=t.dataset;
+ if(ds.ren!==undefined){const i=+ds.ren,old=M.staff[i],nn=t.value.trim();if(!nn||M.staff.includes(nn)){t.value=old;return}M.staff[i]=nn;if(M.cells[old]){M.cells[nn]=M.cells[old];delete M.cells[old]}}
+ if(ds.sn!==undefined){const i=+ds.sn,old=S.sites[i].name,nn=t.value.trim();if(!nn||S.sites.some((x,j)=>j!==i&&x.name===nn)){t.value=old;return}
+  Object.values(S.months).forEach(mm=>Object.values(mm.cells).forEach(cs=>Object.values(cs).forEach(c=>{if(c[0]===old)c[0]=nn;if(c[1]===old)c[1]=nn})));S.sites[i].name=nn;if(brush===old)brush=nn}
+ if(ds.sc!==undefined)S.sites[+ds.sc].color=t.value;
+ if(ds.scl!==undefined)S.sites[+ds.scl].clinic=t.checked;if(ds.sev!==undefined)S.sites[+ds.sev].event=t.checked;
+ if(t.id==="footTxt")S.footer=t.value;save()};
+$("db").onclick=e=>{const t=e.target,ds=t.dataset,M=mon();let ch=false;
+ if(ds.up!==undefined){const i=+ds.up;if(i>0){[M.staff[i-1],M.staff[i]]=[M.staff[i],M.staff[i-1]];ch=true}}
+ if(ds.dn!==undefined){const i=+ds.dn;if(i<M.staff.length-1){[M.staff[i+1],M.staff[i]]=[M.staff[i],M.staff[i+1]];ch=true}}
+ if(ds.del!==undefined){const n=M.staff[+ds.del];if(confirm(`從 ${cur} 移除「${n}」這一欄？（該欄班表內容也會一起清除）`)){M.staff.splice(+ds.del,1);delete M.cells[n];ch=true}}
+ if(t.id==="addStaff"){const n=$("newStaff").value.trim();if(n&&!M.staff.includes(n)){M.staff.push(n);ch=true}}
+ if(ds.sdel!==undefined){const s=S.sites[+ds.sdel];if(confirm(`刪除地點「${s.name}」？已排入的格子會一併清空。`)){Object.values(S.months).forEach(mm=>Object.values(mm.cells).forEach(cs=>Object.keys(cs).forEach(d=>{const c=cs[d];if(c[0]===s.name)c[0]="";if(c[1]===s.name)c[1]="";if(!c[0]&&!c[1])delete cs[d]})));S.sites.splice(+ds.sdel,1);if(brush===s.name)brush="";ch=true}}
+ if(t.id==="addSite"){const n=$("newSite").value.trim();if(n&&!siteOf(n)){S.sites.push({name:n,color:"#e8e8ee",clinic:false,event:false});ch=true}}
+ if(t.id==="clrMonth"&&confirm(`清空 ${cur} 整月班表？`)){M.cells={};undoS=[];redoS=[];ch=true}
+ if(t.id==="resetAll"&&confirm("還原成初始資料？所有月份的修改都會消失。")){S=JSON.parse(JSON.stringify(INIT));undoS=[];redoS=[];ch=true}
+ if(ch){save();drawDlg()}};
+/* ---------- 事件 ---------- */
+$("pal").onclick=e=>{const p=e.target.closest(".pill");if(!p)return;brush=p.dataset.v;palette()};
+document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{mode=r.value});
+$("prev").onclick=()=>{const{y,m}=parseYM(cur);cur=m===1?ym2(y-1,12):ym2(y,m-1);undoS=[];redoS=[];render();check()};
+$("next").onclick=()=>{const{y,m}=parseYM(cur);cur=m===12?ym2(y+1,1):ym2(y,m+1);undoS=[];redoS=[];render();check()};
+$("today").onclick=()=>{cur=now.getFullYear()+"-"+p2(now.getMonth()+1);undoS=[];redoS=[];render();check()};
+$("undo").onclick=undo;$("redo").onclick=redo;$("bPng").onclick=exportPng;$("bPrint").onclick=()=>window.print();
+$("bXlsx").onclick=exportXlsx;$("bXin").onclick=()=>$("fx").click();$("bSet").onclick=()=>openDlg("staff");
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.target.matches("input,textarea")){if(e.key==="z"){e.preventDefault();undo()}if(e.key==="y"){e.preventDefault();redo()}}});
+function clearPerson(n){const M=mon(),c=M.cells[n]||{},ks=Object.keys(c);
+ if(!ks.length){$("msg").textContent=`「${n}」本月沒有班表可清除`;return}
+ if(!confirm(`清除「${n}」整個 ${cur} 的班表？（可按「復原」還原）`))return;
+ undoS.push(new Map(ks.map(d=>[n+"|"+d,c[d].slice()])));if(undoS.length>60)undoS.shift();redoS=[];
+ M.cells[n]={};save();render();check();$("msg").textContent=`已清除「${n}」整月班表（${ks.length} 天）`}
+function fillPerson(n){const M=mon(),dim=dimOf(cur),c=M.cells[n]||{},lab=brush===""?"清除":brush==="-"?"無班":brush;
+ const had=Object.keys(c).length,wk=d=>{const w=dowOf(cur,d);return w===0||w===6};
+ if(!confirm(`把「${n}」整個 ${cur} ${brush===""?"都清除":"的平日（週一至週五）填滿「"+lab+"」，週六日不動"}？`+(had&&brush!==""?"（原有的班表會被取代，可按「復原」還原）":"")))return;
+ const snap=new Map();for(let d=1;d<=dim;d++)if(brush===""||!wk(d))snap.set(n+"|"+d,c[d]?c[d].slice():null);
+ const nc={};if(brush!=="")for(let d=1;d<=dim;d++){if(wk(d)){if(c[d])nc[d]=c[d].slice()}else nc[d]=[brush,brush]}
+ M.cells[n]=nc;
+ undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];save();render();check();
+ $("msg").textContent=brush===""?`已清除「${n}」整月班表`:`已把「${n}」本月平日填滿「${lab}」（週六日未動）`}
+function delStaff(n){const M=mon();if(!confirm(`從 ${cur} 移除「${n}」這一欄？（該欄班表內容也會一起清除，無法復原）`))return;
+ M.staff=M.staff.filter(x=>x!==n);delete M.cells[n];save();render();check();$("msg").textContent=`已刪除「${n}」`}
+function addStaff(){const n=(prompt(`新增老師（加到 ${cur} 的最後一欄）`)||"").trim();if(!n)return;
+ const M=mon();if(M.staff.includes(n)){alert("本月已經有這位老師了");return}
+ M.staff.push(n);save();render();check();$("msg").textContent=`已新增「${n}」，新月份會沿用這份名單`}
+$("bAddT").onclick=addStaff;
+$("paper").addEventListener("click",e=>{if(lpFired){lpFired=false;return}const xe=e.target.dataset&&e.target.dataset.xe;if(xe){openStaff(xe);return}
+ const xd=e.target.dataset&&e.target.dataset.xd;if(xd){delStaff(xd);return}
+ const th=e.target.closest&&e.target.closest("th[data-sn]");if(th&&brush===""){clearPerson(th.dataset.sn);return}
+ const nd=e.target.dataset&&e.target.dataset.nd;if(nd){const M=mon();M.notes=M.notes.filter(x=>x.id!==nd);save();render();return}
+ if(e.target.id==="addNote"){const t=prompt("備註內容（例如：12/8　江山停課）");if(t&&t.trim()){mon().notes.push({id:"n"+Date.now(),text:t.trim()});save();render()}}});
+function cellAt(ev){const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el)return null;const hit=el.closest&&el.closest(".hit");const td=el.closest&&el.closest("td.c");return td?{td,half:hit?hit.dataset.h:"am"}:null}
+$("paper").addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;const t=cellAt(e);if(!t)return;e.preventDefault();stroke={snap:new Map(),n:0,last:t.td,lastH:t.half};paint(t.td,t.half)});
+$("paper").addEventListener("pointermove",e=>{if(!stroke||e.pointerType!=="mouse")return;const t=cellAt(e);if(!t)return;if(t.td===stroke.last&&(mode==="full"||t.half===stroke.lastH))return;stroke.last=t.td;stroke.lastH=t.half;paint(t.td,t.half)});
+window.addEventListener("pointerup",()=>{if(stroke)endStroke()});window.addEventListener("pointercancel",()=>{if(stroke)endStroke()});
+
+/* ---------- 複製月份 ---------- */
+function nextYM(ym){const{y,m}=parseYM(ym);return m===12?ym2(y+1,1):ym2(y,m+1)}
+function copyMonth(src,dst,o){
+ const A=S.months[src],dim=dimOf(dst),sdim=dimOf(src);
+ const B={staff:A.staff.slice(),cells:{},notes:o.notes?A.notes.map((x,i)=>({id:"n"+Date.now()+i,text:x.text})):[]};
+ const occ=[[],[],[],[],[],[],[]],cnt=[0,0,0,0,0,0,0];let n=0;
+ for(let d=1;d<=sdim;d++)occ[dowOf(src,d)].push(d);
+ for(let d=1;d<=dim;d++){let sd=null;
+  if(o.mode==="day")sd=d<=sdim?d:null;
+  else{const w=dowOf(dst,d),L=occ[w];sd=L.length?L[cnt[w]++%L.length]:null}
+  if(!sd)continue;
+  A.staff.forEach(s=>{const c=(A.cells[s]||{})[sd];if(!c)return;let a=c[0]||"",p=c[1]||"";
+   if(!o.leaves){if(LV.includes(a))a="";if(LV.includes(p))p=""}
+   if(!a&&!p)return;(B.cells[s]=B.cells[s]||{})[d]=[a,p];n++})}
+ S.months[dst]=B;return n}
+function openCopy(){
+ const keys=Object.keys(S.months).sort();
+ $("cpBody").innerHTML=`<div class="row"><span class="lbl" style="width:64px">複製來源</span><select id="cpSrc">${keys.map(k=>`<option value="${k}"${k===cur?" selected":""}>${k}</option>`).join("")}</select></div>
+ <div class="row"><span class="lbl" style="width:64px">複製到</span><input type="month" id="cpDst" value="${nextYM(cur)}"></div>
+ <div class="row" style="margin-top:8px"><label><input type="radio" name="cpm" value="wd" checked> 依星期對齊（第1個週一 → 第1個週一…，建議）</label></div>
+ <div class="row"><label><input type="radio" name="cpm" value="day"> 依日期號碼（1號 → 1號，星期可能會對不上）</label></div>
+ <div class="row" style="margin-top:8px"><label><input type="checkbox" id="cpLv"> 連特休／補休／請假一起複製</label></div>
+ <div class="row"><label><input type="checkbox" id="cpNt"> 連備註一起複製</label></div>
+ <div class="sm">員工欄與排班（含休假、無班）會複製過去；國定假日請複製後再自行調整。</div>`;
+ $("dlgCp").showModal()}
+$("bCopy").onclick=openCopy;
+$("cpCancel").onclick=()=>$("dlgCp").close();
+$("cpGo").onclick=()=>{
+ const src=$("cpSrc").value,dst=$("cpDst").value;
+ if(!/^\d{4}-\d{2}$/.test(dst)){alert("請選擇要複製到的月份");return}
+ if(dst===src){alert("來源與目標不能是同一個月");return}
+ const T=S.months[dst];
+ if(T&&Object.values(T.cells).some(c=>Object.keys(c).length)&&!confirm(`${dst} 已經有班表，複製會整月覆蓋。要繼續嗎？`))return;
+ const n=copyMonth(src,dst,{mode:document.querySelector("input[name=cpm]:checked").value,leaves:$("cpLv").checked,notes:$("cpNt").checked});
+ save();cur=dst;undoS=[];redoS=[];$("dlgCp").close();render();check();
+ $("msg").textContent=`已把 ${src} 複製到 ${dst}（${n} 個格子）`};
+
+/* ---------- 長按姓名：編輯欄位 ---------- */
+let stCur=null,lpT=null,lpFired=false,lpXY=null;
+function drawSt(){const M=mon(),i=M.staff.indexOf(stCur);
+ $("stBody").innerHTML=`<div class="sm">${cur} 的欄位（只影響本月）</div><div class="row"><input type="text" id="stName" value="${stCur}"></div><div class="row"><button class="btn" id="stL"${i<=0?" disabled":""}>◀ 往左移</button><button class="btn" id="stR"${i>=M.staff.length-1?" disabled":""}>往右移 ▶</button><span class="sm">第 ${i+1} / ${M.staff.length} 欄</span></div></div>`}
+function openStaff(n){if($("dlgSt").open||!mon().staff.includes(n))return;stCur=n;drawSt();$("dlgSt").showModal();setTimeout(()=>{const i=$("stName");if(i){i.focus();i.select()}},30)}
+$("stBody").onclick=e=>{const id=e.target.id;
+ if(id!=="stL"&&id!=="stR")return;
+ const M=mon(),i=M.staff.indexOf(stCur),j=id==="stL"?i-1:i+1;if(j<0||j>=M.staff.length)return;
+ const v=$("stName").value;[M.staff[i],M.staff[j]]=[M.staff[j],M.staff[i]];save();render();check();drawSt();$("stName").value=v};
+$("stCancel").onclick=()=>$("dlgSt").close();
+$("stOk").onclick=()=>{const M=mon(),nn=$("stName").value.trim();if(!nn)return;
+ if(nn!==stCur){if(M.staff.includes(nn)){alert("本月已經有同名的欄位了");return}
+  const i=M.staff.indexOf(stCur);M.staff[i]=nn;if(M.cells[stCur]){M.cells[nn]=M.cells[stCur];delete M.cells[stCur]}undoS=[];redoS=[]}
+ save();render();check();$("dlgSt").close()};
+$("stDel").onclick=()=>{const n=stCur;delStaff(n);if(!mon().staff.includes(n))$("dlgSt").close()};
+const lpCancel=()=>{clearTimeout(lpT);lpT=null};
+$("paper").addEventListener("pointerdown",e=>{const th=e.target.closest&&e.target.closest("th[data-sn]");if(!th||e.target.dataset.xd||e.target.dataset.xe)return;
+ lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;fillPerson(th.dataset.sn)},550)});
+window.addEventListener("pointermove",e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>8)lpCancel()});
+["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,()=>{lpCancel();setTimeout(()=>{lpFired=false},60)}));
+$("paper").addEventListener("contextmenu",e=>{const th=e.target.closest&&e.target.closest("th[data-sn]");if(th){e.preventDefault();if(e.pointerType==="mouse"||e.pointerType===undefined&&!("ontouchstart" in window))openStaff(th.dataset.sn)}});
+$("stBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="stName")$("stOk").click()});
+palette();render();check();
+</script></body></html>
