@@ -83,7 +83,7 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
 </style></head><body><div class="app">
 <div class="bar noprint">
  <div class="mnav"><button class="btn sm" id="prev">‹</button><span id="mlabel"></span><button class="btn sm" id="next">›</button><button class="btn sm" id="today">今天</button></div>
- <button class="btn" id="undo" title="Ctrl+Z">↩ 復原</button><button class="btn" id="redo" title="Ctrl+Y">↪ 重做</button><button class="btn" id="bCopy">📋 複製月份</button><button class="btn" id="bAddT">＋ 新增老師</button>
+ <button class="btn" id="undo" title="Ctrl+Z">↩ 復原</button><button class="btn" id="redo" title="Ctrl+Y">↪ 重做</button><button class="btn" id="bCopy">📋 複製月份</button><button class="btn" id="bAddT">＋ 新增老師</button><button class="btn" id="bEmpty">🔔 空班提醒</button><button class="btn" id="bClrM" style="color:var(--red)">🗑 清除本月</button>
  <span style="flex:1"></span>
  <button class="btn" id="bPng">🖼 匯出圖片</button><button class="btn" id="bPrint">🖨 列印 A4</button>
  <button class="btn" id="bXlsx">⬇ 匯出 Excel</button><button class="btn" id="bXin">⬆ 匯入 Excel</button>
@@ -102,6 +102,7 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
 </div>
 <input type="file" id="fx" accept=".xlsx,.xls" hidden><input type="file" id="fr" accept=".json,application/json" hidden>
 <dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="db"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="dclose">完成</button></div></dialog>
+<dialog id="dlgEm"><div class="dh"><b>🔔 空班提醒</b></div><div class="db" id="emBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="emClose">關閉</button></div></dialog>
 <dialog id="dlgSt"><div class="dh"><b>✏️ 編輯欄位</b></div><div class="db" id="stBody"></div><div class="dh" style="justify-content:space-between;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="stDel" style="color:var(--red)">刪除這位</button><span style="display:flex;gap:6px"><button class="btn" id="stCancel">取消</button><button class="btn on" id="stOk">儲存</button></span></div></dialog>
 <dialog id="dlgCp"><div class="dh"><b>📋 複製月份</b></div><div class="db" id="cpBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="cpCancel">取消</button><button class="btn on" id="cpGo">複製</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -451,5 +452,43 @@ window.addEventListener("pointermove",e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpX
 ["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,()=>{lpCancel();setTimeout(()=>{lpFired=false},60)}));
 $("paper").addEventListener("contextmenu",e=>{const th=e.target.closest&&e.target.closest("th[data-sn]");if(th){e.preventDefault();if(e.pointerType==="mouse"||e.pointerType===undefined&&!("ontouchstart" in window))openStaff(th.dataset.sn)}});
 $("stBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="stName")$("stOk").click()});
+
+/* ---------- 空班提醒 ---------- */
+function emptyCheck(){const M=mon(),dim=dimOf(cur),off=new Set(S.emOff||[]),res=[];
+ const hol=RULES?new Set((RULES.holidays||[]).map(h=>h.date)):new Set();
+ const clo=RULES?new Set((RULES.closures||[]).map(c=>c.site+"|"+c.date+"|"+c.half)):new Set();
+ S.sites.filter(x=>x.color&&!x.event&&!off.has(x.name)).forEach(x=>{
+  const rs=RULES?rSite(x.name):null,days=[];
+  for(let d=1;d<=dim;d++){const w=dowOf(cur,d);if(w===0||(w===6&&!x.clinic))continue;
+   const ds=`${cur}-${p2(d)}`;if(hol.has(ds)&&!x.clinic)continue;
+   const miss=[];["am","pm"].forEach((h,k)=>{if(rs&&clo.has(rs.name+"|"+ds+"|"+h))return;
+    if(!M.staff.some(n=>get(n,d)[k]===x.name))miss.push(h)});
+   if(miss.length)days.push({d,miss})}
+  res.push({s:x,days})});
+ return res}
+let emScope=false;
+function drawEmpty(){const r=emptyCheck(),off=new Set(S.emOff||[]),HN={am:"上午",pm:"下午"};
+ const tot=r.reduce((a,x)=>a+x.days.reduce((b,y)=>b+y.miss.length,0),0);
+ let h=`<div class="sm">${cur}　診所類地點（平安、藥局、清禾）檢查週一至週六，其他地點檢查週一至週五；沒有顏色（白色）的地點與「活動」地點不檢查。上午、下午分開看。${RULES?"已匯入規則檔：國定假日（據點）與臨時休診時段會略過。":""}</div>`;
+ h+=`<div class="rt" style="margin:8px 0"><b>${tot?"⚠ 共 "+tot+" 個半天沒有人力（"+r.filter(x=>x.days.length).length+" 個地點）":"✅ 範圍內的地點都有人力"}</b></div>`;
+ r.forEach(x=>{if(!x.days.length)return;
+  h+=`<div class="row" style="margin-top:10px"><span class="lg" style="background:${x.s.color}">${x.s.name}</span><span class="sm">${x.days.length} 天有空班（週一至${x.s.clinic?"六":"五"}）</span></div><div class="row">`+
+  x.days.map(y=>`<button class="btn sm" data-ed="${y.d}">${cur.slice(5)}/${y.d}（${W[dowOf(cur,y.d)]}）${y.miss.length===2?"全天":HN[y.miss[0]]}</button>`).join("")+`</div>`});
+ h+=`<details${emScope?" open":""} style="margin-top:14px"><summary>檢查範圍（取消勾選＝不檢查）</summary><div style="margin-top:6px">`+
+  S.sites.filter(x=>x.color&&!x.event).map(x=>`<label style="display:inline-block;margin:3px 12px 3px 0"><input type="checkbox" data-eo="${x.name}"${off.has(x.name)?"":" checked"}> ${x.name}</label>`).join("")+`</div></details>`;
+ $("emBody").innerHTML=h}
+$("bClrM").onclick=()=>{const M=mon(),snap=new Map();let n=0;
+ Object.keys(M.cells).forEach(s=>Object.keys(M.cells[s]).forEach(d=>{snap.set(s+"|"+d,M.cells[s][d].slice());n++}));
+ if(!n){$("msg").textContent=`${cur} 本來就沒有班表`;return}
+ if(!confirm(`清除 ${cur} 整個月的班表？（${M.staff.length} 位老師、${n} 天有資料；老師名單與備註會保留，可按「復原」還原）`))return;
+ undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];M.cells={};save();render();check();$("msg").textContent=`已清除 ${cur} 整月班表，可按「復原」還原`};
+$("bEmpty").onclick=()=>{emScope=false;drawEmpty();$("dlgEm").showModal()};
+$("emClose").onclick=()=>$("dlgEm").close();
+$("emBody").addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS")emScope=e.target.open},true);
+$("emBody").onclick=e=>{const d=e.target.dataset&&e.target.dataset.ed;if(!d)return;
+ $("dlgEm").close();const tr=document.querySelector(`#tb tr[data-d="${d}"]`);if(!tr)return;
+ tr.scrollIntoView({block:"center",behavior:"smooth"});const td=tr.querySelector("td.dt");td.classList.remove("flash");void td.offsetWidth;td.classList.add("flash")};
+$("emBody").onchange=e=>{const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
+ const off=new Set(S.emOff||[]);e.target.checked?off.delete(n):off.add(n);S.emOff=[...off];save();drawEmpty()};
 palette();render();check();
 </script></body></html>
