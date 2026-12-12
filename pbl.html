@@ -399,7 +399,7 @@ function copyMonth(src,dst,o){
  const B={staff:A.staff.slice(),cells:{},notes:o.notes?A.notes.map((x,i)=>({id:"n"+Date.now()+i,text:x.text})):[]};
  const occ=[[],[],[],[],[],[],[]],cnt=[0,0,0,0,0,0,0];let n=0;
  for(let d=1;d<=sdim;d++)occ[dowOf(src,d)].push(d);
- for(let d=1;d<=dim;d++){let sd=null;
+ for(let d=1;d<=dim;d++){let sd=null;const wdn=dowOf(dst,d);if(wdn===0||wdn===6)continue;
   if(o.mode==="day")sd=d<=sdim?d:null;
   else{const w=dowOf(dst,d),L=occ[w];sd=L.length?L[cnt[w]++%L.length]:null}
   if(!sd)continue;
@@ -415,7 +415,7 @@ function openCopy(){
  <div class="row"><label><input type="radio" name="cpm" value="day"> 依日期號碼（1號 → 1號，星期可能會對不上）</label></div>
  <div class="row" style="margin-top:8px"><label><input type="checkbox" id="cpLv"> 連特休／補休／請假一起複製</label></div>
  <div class="row"><label><input type="checkbox" id="cpNt"> 連備註一起複製</label></div>
- <div class="sm">員工欄與排班（含休假、無班）會複製過去；國定假日請複製後再自行調整。</div>`;
+ <div class="sm">員工欄與排班（含休假、無班）會複製過去；<b>目標月份的週六、週日不複製</b>（保持空白）；國定假日請複製後再自行調整。</div>`;
  $("dlgCp").showModal()}
 $("bCopy").onclick=openCopy;
 $("cpCancel").onclick=()=>$("dlgCp").close();
