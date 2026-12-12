@@ -52,6 +52,7 @@ input[type=range]{width:100%}
 </div>
 
 <div class="grid" id="grid"></div>
+<p class="hint" style="text-align:center;margin:10px 0 0">本頁已被開啟 <b id="visits">…</b> 次</p>
 </main>
 
 <script>
@@ -156,6 +157,12 @@ try{
   if(o)ids.forEach(id=>{if(id in o)document.getElementById(id).value=o[id]});
 }catch(e){}
 ids.forEach(id=>document.getElementById(id).addEventListener('input',saveAll));
+
+// 開啟次數計數器：每次載入（含重新整理）+1
+fetch('https://countapi.mileshilliard.com/api/v1/hit/chihjenz-beep-c-station-5photos-visits')
+  .then(r=>r.json())
+  .then(d=>{document.getElementById('visits').textContent=Number(d.value).toLocaleString()})
+  .catch(()=>{document.getElementById('visits').textContent='—'});
 </script>
 </body>
 </html>
