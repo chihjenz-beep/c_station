@@ -5,27 +5,29 @@
 <style>
 :root{--bg:#f4f3ef;--paper:#fff;--fg:#1f2430;--mut:#7a808c;--line:#e4e6ea;--acc:#2f6f5e;--red:#d6483f;--wk:#fdf0ee;--head:#fff;--off:#ecedf1;--offt:#a0a6b0}
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-.app{max-width:100%;padding:10px 12px 40px}
+.app{max-width:100%;padding:10px 12px 12px;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.app>*{flex:none}
+.app>.scroller{flex:1 1 auto;min-height:0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#f6f7f8}.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}.btn[disabled]{opacity:.4;cursor:default}
 .btn.sm{padding:3px 9px;font-size:12px}
 .mnav{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
-.brush{position:sticky;top:0;z-index:30;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brush{background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
 .pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .pill{padding:3px 11px;border-radius:999px;border:2px solid transparent;cursor:pointer;user-select:none;font-size:13px;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .pill.sel{border-color:#222;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .lbl{font-size:12px;color:var(--mut);margin-right:2px}
-.rb{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;margin-bottom:8px;font-size:13px}
+.rb{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;margin-bottom:8px;font-size:13px}
 .rb.bad{border-color:var(--red);background:#fdf1ef}.rb.ok{border-color:var(--acc)}
 .rb .rt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rb .sm{font-size:12px;color:var(--mut)}
 .rb details{margin-top:5px}.rb summary{cursor:pointer;font-weight:600}
 .rb .it{display:block;width:100%;text-align:left;margin:3px 0;padding:4px 8px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
 .rb .it b{color:var(--red)}.rb .it.w b{color:#a8650a}
-.scroller{overflow:auto;max-height:calc(100vh - 170px);border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.scroller{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .paper{padding:10px 8px 8px;background:#fff;width:100%}
 h1.ttl{margin:0 0 10px;font-size:26px;letter-spacing:.5px}
 .legend{display:flex;flex-wrap:wrap;gap:7px 8px;margin-bottom:9px}
@@ -41,7 +43,7 @@ table.t thead th:first-child{z-index:8}
 td.dt{font-weight:700;font-size:14px;text-align:left!important;padding:0 5px!important;white-space:nowrap}
 td.dt.we{color:var(--red)}
 tr.we td{background:var(--wk)}tr.we td.dt{background:var(--wk)}
-table.t thead th{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+table.t td.dt,table.t thead th{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 table.t th i.xdel{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
 table.t th i.xdel:hover{color:var(--red)}
 table.t th i.xedit{position:absolute;top:1px;left:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
@@ -74,7 +76,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
 @media print{
  @page{size:A4 landscape;margin:8mm}
- body{background:#fff}.app{padding:0}.bar,.brush,.rb,.msg,.noprint{display:none!important}
+ html,body{height:auto;overflow:visible}.app{display:block;height:auto;padding:0}.rb{max-height:none}
+ body{background:#fff}.bar,.brush,.rb,.msg,.noprint{display:none!important}
  .scroller{overflow:visible;max-height:none;border:0}.paper{padding:0;break-inside:avoid}
  table.t thead th,td.dt{position:static}
  td.c.bad{box-shadow:none}.note i{display:none}
@@ -152,7 +155,7 @@ function render(){
  for(let d=1;d<=dim;d++){
   const w=dowOf(cur,d),we=w===0||w===6;
   const allOff=M.staff.length&&M.staff.every(n=>{const[a,p]=get(n,d);return a===OFF&&p===OFF});
-  h+=`<tr class="${we?"we":""} ${allOff?"cp":""}" data-d="${d}"><td class="dt ${we?"we":""}">${d}${W[w]}</td>`+M.staff.map(n=>`<td class="c${badSet.has(n+"|"+d)?" bad":""}" data-n="${n}" data-d="${d}">${cellHTML(n,d)}</td>`).join("")+"</tr>"}
+  h+=`<tr class="${we?"we":""} ${allOff?"cp":""}" data-d="${d}"><td class="dt ${we?"we":""}" title="長按＝刪除當天所有人的班表">${d}${W[w]}</td>`+M.staff.map(n=>`<td class="c${badSet.has(n+"|"+d)?" bad":""}" data-n="${n}" data-d="${d}">${cellHTML(n,d)}</td>`).join("")+"</tr>"}
  h+=`</tbody></table><div class="foot">${S.footer||""}</div>`;
  $("paper").innerHTML=h;$("undo").disabled=!undoS.length;$("redo").disabled=!redoS.length;fit();
 }
@@ -377,6 +380,13 @@ function fillPerson(n){const M=mon(),dim=dimOf(cur),c=M.cells[n]||{},lab=brush==
  M.cells[n]=nc;
  undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];save();render();check();
  $("msg").textContent=brush===""?`已清除「${n}」整月班表`:`已把「${n}」本月平日填滿「${lab}」（週六日未動）`}
+function delDay(d){const M=mon(),snap=new Map();let n=0;
+ M.staff.forEach(s=>{const c=(M.cells[s]||{})[d];if(c){snap.set(s+"|"+d,c.slice());n++}});
+ const lab=`${cur.slice(5)}/${d}（${W[dowOf(cur,d)]}）`;
+ if(!n){$("msg").textContent=`${lab} 本來就沒有班表`;return}
+ if(!confirm(`刪除 ${lab} 所有人的班表？（${n} 位老師有資料，可按「復原」還原）`))return;
+ M.staff.forEach(s=>{if(M.cells[s])delete M.cells[s][d]});
+ undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];save();render();check();$("msg").textContent=`已刪除 ${lab} 所有人的班表`}
 function delStaff(n){const M=mon();if(!confirm(`從 ${cur} 移除「${n}」這一欄？（該欄班表內容也會一起清除，無法復原）`))return;
  M.staff=M.staff.filter(x=>x!==n);delete M.cells[n];save();render();check();$("msg").textContent=`已刪除「${n}」`}
 function addStaff(){const n=(prompt(`新增老師（加到 ${cur} 的最後一欄）`)||"").trim();if(!n)return;
@@ -446,7 +456,9 @@ $("stOk").onclick=()=>{const M=mon(),nn=$("stName").value.trim();if(!nn)return;
  save();render();check();$("dlgSt").close()};
 $("stDel").onclick=()=>{const n=stCur;delStaff(n);if(!mon().staff.includes(n))$("dlgSt").close()};
 const lpCancel=()=>{clearTimeout(lpT);lpT=null};
-$("paper").addEventListener("pointerdown",e=>{const th=e.target.closest&&e.target.closest("th[data-sn]");if(!th||e.target.dataset.xd||e.target.dataset.xe)return;
+$("paper").addEventListener("pointerdown",e=>{const dc=e.target.closest&&e.target.closest("td.dt");
+ if(dc){const d=+dc.parentElement.dataset.d;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;delDay(d)},550);return}
+ const th=e.target.closest&&e.target.closest("th[data-sn]");if(!th||e.target.dataset.xd||e.target.dataset.xe)return;
  lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;fillPerson(th.dataset.sn)},550)});
 window.addEventListener("pointermove",e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>8)lpCancel()});
 ["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,()=>{lpCancel();setTimeout(()=>{lpFired=false},60)}));
@@ -454,6 +466,7 @@ $("paper").addEventListener("contextmenu",e=>{const th=e.target.closest&&e.targe
 $("stBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="stName")$("stOk").click()});
 
 /* ---------- 空班提醒 ---------- */
+function emMaxOf(x){const m=S.emMax||{};return x.name in m?m[x.name]:(x.clinic?0:1)}
 function emptyCheck(){const M=mon(),dim=dimOf(cur),off=new Set(S.emOff||[]),res=[];
  const hol=RULES?new Set((RULES.holidays||[]).map(h=>h.date)):new Set();
  const clo=RULES?new Set((RULES.closures||[]).map(c=>c.site+"|"+c.date+"|"+c.half)):new Set();
@@ -464,18 +477,22 @@ function emptyCheck(){const M=mon(),dim=dimOf(cur),off=new Set(S.emOff||[]),res=
    const miss=[];["am","pm"].forEach((h,k)=>{if(rs&&clo.has(rs.name+"|"+ds+"|"+h))return;
     if(!M.staff.some(n=>get(n,d)[k]===x.name))miss.push(h)});
    if(miss.length)days.push({d,miss})}
-  res.push({s:x,days})});
+  const over=[],mx=emMaxOf(x);
+  if(mx>0)for(let d=1;d<=dim;d++)["am","pm"].forEach((h,k)=>{const who=M.staff.filter(n=>get(n,d)[k]===x.name);if(who.length>mx)over.push({d,h,who})});
+  res.push({s:x,days,over})});
  return res}
 let emScope=false;
 function drawEmpty(){const r=emptyCheck(),off=new Set(S.emOff||[]),HN={am:"上午",pm:"下午"};
- const tot=r.reduce((a,x)=>a+x.days.reduce((b,y)=>b+y.miss.length,0),0);
+ const tot=r.reduce((a,x)=>a+x.days.reduce((b,y)=>b+y.miss.length,0),0),ov=r.reduce((a,x)=>a+x.over.length,0);
  let h=`<div class="sm">${cur}　診所類地點（平安、藥局、清禾）檢查週一至週六，其他地點檢查週一至週五；沒有顏色（白色）的地點與「活動」地點不檢查。上午、下午分開看。${RULES?"已匯入規則檔：國定假日（據點）與臨時休診時段會略過。":""}</div>`;
- h+=`<div class="rt" style="margin:8px 0"><b>${tot?"⚠ 共 "+tot+" 個半天沒有人力（"+r.filter(x=>x.days.length).length+" 個地點）":"✅ 範圍內的地點都有人力"}</b></div>`;
- r.forEach(x=>{if(!x.days.length)return;
-  h+=`<div class="row" style="margin-top:10px"><span class="lg" style="background:${x.s.color}">${x.s.name}</span><span class="sm">${x.days.length} 天有空班（週一至${x.s.clinic?"六":"五"}）</span></div><div class="row">`+
-  x.days.map(y=>`<button class="btn sm" data-ed="${y.d}">${cur.slice(5)}/${y.d}（${W[dowOf(cur,y.d)]}）${y.miss.length===2?"全天":HN[y.miss[0]]}</button>`).join("")+`</div>`});
- h+=`<details${emScope?" open":""} style="margin-top:14px"><summary>檢查範圍（取消勾選＝不檢查）</summary><div style="margin-top:6px">`+
-  S.sites.filter(x=>x.color&&!x.event).map(x=>`<label style="display:inline-block;margin:3px 12px 3px 0"><input type="checkbox" data-eo="${x.name}"${off.has(x.name)?"":" checked"}> ${x.name}</label>`).join("")+`</div></details>`;
+ h+=`<div class="rt" style="margin:8px 0"><b>${tot?"⚠ 共 "+tot+" 個半天沒有人力（"+r.filter(x=>x.days.length).length+" 個地點）":"✅ 範圍內的地點都有人力"}</b>${ov?`<br><b>⚠ 另有 ${ov} 個半天人數超過上限</b>`:""}</div>`;
+ r.forEach(x=>{
+  if(x.days.length)h+=`<div class="row" style="margin-top:10px"><span class="lg" style="background:${x.s.color}">${x.s.name}</span><span class="sm">空班：${x.days.length} 天有空班（週一至${x.s.clinic?"六":"五"}）</span></div><div class="row">`+
+  x.days.map(y=>`<button class="btn sm" data-ed="${y.d}">${cur.slice(5)}/${y.d}（${W[dowOf(cur,y.d)]}）${y.miss.length===2?"全天":HN[y.miss[0]]}</button>`).join("")+`</div>`;
+  if(x.over.length)h+=`<div class="row" style="margin-top:10px"><span class="lg" style="background:${x.s.color}">${x.s.name}</span><span class="sm">人數超過 ${emMaxOf(x.s)} 人</span></div><div class="row">`+
+   x.over.map(y=>`<button class="btn sm" data-ed="${y.d}" title="${y.who.join("、")}">${cur.slice(5)}/${y.d}（${W[dowOf(cur,y.d)]}）${HN[y.h]} ${y.who.length}人</button>`).join("")+`</div>`});
+ h+=`<details${emScope?" open":""} style="margin-top:14px"><summary>檢查範圍與人數上限</summary><div class="sm" style="margin:6px 0">取消勾選＝不檢查；「人數上限」＝同一地點同一半天最多幾人，超過就提醒，留空或 0＝不檢查人數（診所類地點預設不檢查，其他預設 1 人）</div>`+
+  S.sites.filter(x=>x.color&&!x.event).map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><label style="min-width:96px"><input type="checkbox" data-eo="${x.name}"${off.has(x.name)?"":" checked"}> ${x.name}</label><span class="sm">人數上限</span><input type="number" min="0" max="30" data-em="${x.name}" value="${emMaxOf(x)||""}" placeholder="不限" style="width:64px"></div>`).join("")+`</details>`;
  $("emBody").innerHTML=h}
 $("bClrM").onclick=()=>{const M=mon(),snap=new Map();let n=0;
  Object.keys(M.cells).forEach(s=>Object.keys(M.cells[s]).forEach(d=>{snap.set(s+"|"+d,M.cells[s][d].slice());n++}));
@@ -488,7 +505,9 @@ $("emBody").addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS")emScop
 $("emBody").onclick=e=>{const d=e.target.dataset&&e.target.dataset.ed;if(!d)return;
  $("dlgEm").close();const tr=document.querySelector(`#tb tr[data-d="${d}"]`);if(!tr)return;
  tr.scrollIntoView({block:"center",behavior:"smooth"});const td=tr.querySelector("td.dt");td.classList.remove("flash");void td.offsetWidth;td.classList.add("flash")};
-$("emBody").onchange=e=>{const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
+$("emBody").onchange=e=>{const mn=e.target.dataset&&e.target.dataset.em;
+ if(mn!==undefined){S.emMax=S.emMax||{};S.emMax[mn]=Math.max(0,parseInt(e.target.value)||0);save();emScope=true;drawEmpty();return}
+ const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
  const off=new Set(S.emOff||[]);e.target.checked?off.delete(n):off.add(n);S.emOff=[...off];save();drawEmpty()};
 palette();render();check();
 </script></body></html>
