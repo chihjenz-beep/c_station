@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>班表編排</title>
 <style>
-:root{--bg:#f4f3ef;--paper:#fff;--fg:#1f2430;--mut:#7a808c;--line:#e4e6ea;--acc:#2f6f5e;--red:#d6483f;--wk:#fdf0ee;--head:#fff;--off:#ecedf1;--offt:#a0a6b0}
+:root{--bg:#eee9e0;--paper:#fcfaf6;--fg:#2a2724;--mut:#857c70;--line:#dad2c4;--acc:#34503f;--gold:#b08d57;--red:#a3423b;--wk:#f5ebe6;--head:#f2ede3;--off:#ecedf1;--offt:#a0a6b0;--serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -11,6 +11,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:100%;padding:10px 12px 12px;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column}
 .app>*{flex:none}
 .app>.scroller{flex:1 1 auto;min-height:0}
+.lo{text-align:right;font-size:11px;color:var(--mut);padding-top:4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#f6f7f8}.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}.btn[disabled]{opacity:.4;cursor:default}
@@ -74,8 +75,30 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .row input[type=text]{flex:1;min-width:90px;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
 .row input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px}
 textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+
+/* ---------- 魔羯風：大地色、沉穩、細緻 ---------- */
+h1.ttl,.mnav{font-family:var(--serif);letter-spacing:3px}
+h1.ttl{display:inline-block;padding-bottom:7px;border-bottom:2px solid var(--gold);font-weight:700}
+.btn{background:var(--paper);border-radius:6px}.btn:hover{background:#f0e9dc}
+.btn.on,.dh .btn.on{background:var(--acc);border-color:var(--acc)}
+.pill{border-radius:6px}.pill.sel{border-color:var(--fg);box-shadow:0 0 0 2px var(--gold)}
+.lg,.note{border-radius:6px}.note{background:var(--paper);border-color:var(--line)}
+.rb{background:var(--paper);border-radius:6px}.rb.bad{background:#f8ece8}.rb .it{background:var(--paper);border-radius:5px}
+.scroller{border-radius:6px;border-color:#cfc6b6}.paper{background:var(--paper)}
+table.t{border-radius:6px;border-color:#cfc6b6}
+table.t thead th{background:var(--head);border-bottom:2px solid var(--acc)}
+table.t thead th:first-child,table.t td.dt{background:var(--paper)}
+td.dt.we{color:var(--red)}tr.we td.dt{background:var(--wk)}
+.chip{border-radius:5px}.h:not(.f) .chip{border-radius:4px}
+td.c.flash{animation:fl 1.2s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px var(--gold)}}
+td.c.bad{box-shadow:inset 0 0 0 2px var(--red)}
+dialog{border-radius:8px;background:var(--paper)}.dh{background:var(--head)}
+.lo{color:var(--mut);letter-spacing:.5px}
+#printImg{display:none}
 @media print{
- @page{size:A4 landscape;margin:8mm}
+ @page{size:A4 landscape;margin:6mm}
+ body.pimg>*:not(#printImg){display:none!important}
+ body.pimg #printImg{display:block;margin:0 auto;max-width:100%;max-height:196mm;width:auto;height:auto;object-fit:contain}
  html,body{height:auto;overflow:visible}.app{display:block;height:auto;padding:0}.rb{max-height:none}
  body{background:#fff}.bar,.brush,.rb,.msg,.noprint{display:none!important}
  .scroller{overflow:visible;max-height:none;border:0}.paper{padding:0;break-inside:avoid}
@@ -102,6 +125,7 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
 <div class="rb" id="rb"></div>
 <div class="msg" id="msg"></div>
 <div class="scroller"><div class="paper" id="paper"></div></div>
+<div class="lo noprint" id="lastOpen"></div>
 </div>
 <input type="file" id="fx" accept=".xlsx,.xls" hidden><input type="file" id="fr" accept=".json,application/json" hidden>
 <dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="db"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="dclose">完成</button></div></dialog>
@@ -282,7 +306,7 @@ $("fx").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if
 $("bRule").onclick=()=>$("fr").click();
 $("fr").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.format!=="pbm-rules"||!Array.isArray(j.sites)||!Array.isArray(j.staff))throw 0;j.holidays=j.holidays||[];j.closures=j.closures||[];RULES=j;saveRules();check();render()}catch(x){alert("這不是有效的規則檔（需為 pbm-rules 格式的 JSON）")}};r.readAsText(f)};
 /* ---------- PNG 匯出（用 canvas 照版面重畫）---------- */
-function exportPng(){
+function buildPng(){
  const M=mon(),{y,m}=parseYM(cur),dim=dimOf(cur),FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',SC=2;
  const colW=84,dateW=80,pad=36,headH=54;const cols=M.staff.length;const tw=dateW+cols*colW,Wd=tw+pad*2;
  const mc=document.createElement("canvas").getContext("2d");mc.font=`14px ${FONT}`;
@@ -295,25 +319,25 @@ function exportPng(){
  let th=headH;for(let d=1;d<=dim;d++)th+=rowH(d);
  const topH=60+lg.rows*34+(M.notes.length?nt.rows*34:0)+10;const Ht=pad+topH+th+50+pad/2;
  const cv=document.createElement("canvas");cv.width=Wd*SC;cv.height=Ht*SC;const c=cv.getContext("2d");c.scale(SC,SC);
- c.fillStyle="#fff";c.fillRect(0,0,Wd,Ht);c.textBaseline="middle";
- c.fillStyle="#1f2430";c.font=`bold 30px ${FONT}`;c.textAlign="left";c.fillText(`${y-1911}年${m}月份 班表`,pad,pad+18);
+ c.fillStyle="#fcfaf6";c.fillRect(0,0,Wd,Ht);c.textBaseline="middle";
+ c.fillStyle="#2a2724";c.font=`bold 30px "Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif`;c.textAlign="left";c.fillText(`${y-1911}年${m}月份 班表`,pad,pad+18);c.fillStyle="#b08d57";c.fillRect(pad,pad+38,140,2);
  let yy=pad+54;
- const chipBox=(x,yv,w,h,txt,bg,fg,bold,fs)=>{if(bg){rr(c,x,yv,w,h,Math.min(9,h/2.4));c.fillStyle=bg;c.fill()}c.fillStyle=fg||"#2b2f3a";c.font=`${bold?"bold ":""}${fs||14}px ${FONT}`;c.textAlign="center";c.fillText(txt,x+w/2,yv+h/2+1)};
+ const chipBox=(x,yv,w,h,txt,bg,fg,bold,fs)=>{if(bg){rr(c,x,yv,w,h,Math.min(9,h/2.4));c.fillStyle=bg;c.fill()}c.fillStyle=fg||"#2a2724";c.font=`${bold?"bold ":""}${fs||14}px ${FONT}`;c.textAlign="center";c.fillText(txt,x+w/2,yv+h/2+1)};
  lgItems.forEach((t,i)=>{const p=lg.pos[i],s=siteOf(t);const bg=t===LGALL?"#fbdca9":(s&&s.color)||null;
-  if(!bg){rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#d5d8dd";c.stroke()}
+  if(!bg){rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#cfc6b6";c.stroke()}
   chipBox(pad+p.x,yy+p.r*34,p.w,26,t,bg,null,t===LGALL||t==="藥局")});
  yy+=lg.rows*34;
- if(M.notes.length){M.notes.forEach((n,i)=>{const p=nt.pos[i];rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#cfd3d9";c.lineWidth=1;c.stroke();chipBox(pad+p.x,yy+p.r*34,p.w,26,n.text,null,"#1f2430")});yy+=nt.rows*34}
+ if(M.notes.length){M.notes.forEach((n,i)=>{const p=nt.pos[i];rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#dad2c4";c.lineWidth=1;c.stroke();chipBox(pad+p.x,yy+p.r*34,p.w,26,n.text,null,"#2a2724")});yy+=nt.rows*34}
  yy+=6;const x0=pad;
  // 表頭
- c.strokeStyle="#e4e6ea";c.lineWidth=1;
- c.fillStyle="#1f2430";c.font=`bold 19px ${FONT}`;c.textAlign="center";c.fillText("日期",x0+dateW/2,yy+headH/2);
+ c.strokeStyle="#dad2c4";c.lineWidth=1;
+ c.fillStyle="#2a2724";c.font=`bold 19px ${FONT}`;c.textAlign="center";c.fillText("日期",x0+dateW/2,yy+headH/2);
  M.staff.forEach((n,i)=>c.fillText(n,x0+dateW+i*colW+colW/2,yy+headH/2));
  let ry=yy+headH;
  const line=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
  for(let d=1;d<=dim;d++){const h=rowH(d),w=dowOf(cur,d),we=w===0||w===6;
-  if(we){c.fillStyle="#fdf0ee";c.fillRect(x0,ry,tw,h)}
-  c.fillStyle=we?"#d6483f":"#1f2430";c.font=`bold 18px ${FONT}`;c.textAlign="left";c.fillText(`${d}${W[w]}`,x0+10,ry+h/2+1);
+  if(we){c.fillStyle="#f5ebe6";c.fillRect(x0,ry,tw,h)}
+  c.fillStyle=we?"#a3423b":"#2a2724";c.font=`bold 18px ${FONT}`;c.textAlign="left";c.fillText(`${d}${W[w]}`,x0+10,ry+h/2+1);
   M.staff.forEach((n,i)=>{const[a,p]=get(n,d),cx=x0+dateW+i*colW;
    const draw=(v,yv,hh,fs)=>{if(v==="-"){c.fillStyle="#111";const lw=Math.min(24,colW*0.3);c.fillRect(cx+colW/2-lw/2,yv+hh/2-1,lw,2)}else if(v===OFF||LV.includes(v))chipBox(cx+4,yv,colW-8,hh,v,"#fbdca9",null,1,fs);
     else{const s=siteOf(v);chipBox(cx+4,yv,colW-8,hh,v,s&&s.color||null,null,s&&(s.event||v==="藥局"),fs)}};
@@ -321,14 +345,21 @@ function exportPng(){
    if(a&&a===p)draw(a,ry+4,h-8,17);
    else{const hh=(h-8)/2;if(a)draw(a,ry+4,hh,14);
     if(p)draw(p,ry+4+hh,hh,14)}});
-  c.strokeStyle="#e4e6ea";line(x0,ry+h,x0+tw,ry+h);ry+=h}
- c.strokeStyle="#e4e6ea";for(let i=0;i<=cols;i++)line(x0+dateW+i*colW,yy,x0+dateW+i*colW,ry);line(x0,yy,x0,ry);line(x0,yy,x0+tw,yy);line(x0,yy+headH,x0+tw,yy+headH);
- c.fillStyle="#7a808c";c.font=`14px ${FONT}`;c.textAlign="left";c.fillText(S.footer||"",pad,ry+26);
+  c.strokeStyle="#dad2c4";line(x0,ry+h,x0+tw,ry+h);ry+=h}
+ c.strokeStyle="#dad2c4";for(let i=0;i<=cols;i++)line(x0+dateW+i*colW,yy,x0+dateW+i*colW,ry);line(x0,yy,x0,ry);line(x0,yy,x0+tw,yy);line(x0,yy+headH,x0+tw,yy+headH);c.strokeStyle="#34503f";c.lineWidth=2;line(x0,yy+headH,x0+tw,yy+headH);c.lineWidth=1;
+ c.fillStyle="#857c70";c.font=`14px ${FONT}`;c.textAlign="left";c.fillText(S.footer||"",pad,ry+26);
+ return{cv,y,m}}
+function exportPng(){const{cv,y,m}=buildPng();
  cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${y-1911}年${m}月份班表.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},"image/png")}
-/* ---------- 列印 A4 ---------- */
+/* ---------- 列印 A4：直接印「匯出圖片」那張圖 ---------- */
+function printPng(){const{cv}=buildPng();const img=document.createElement("img");img.id="printImg";
+ const done=()=>{img.remove();document.body.classList.remove("pimg");window.removeEventListener("afterprint",done)};
+ img.onload=()=>{document.body.classList.add("pimg");window.addEventListener("afterprint",done);setTimeout(()=>window.print(),60)};
+ img.src=cv.toDataURL("image/png");document.body.appendChild(img)}
+/* ---------- 舊版列印（備用）---------- */
 function fitPrint(on){const p=$("paper");if(!on){p.style.zoom="";return}
  p.style.zoom="";const tw=p.scrollWidth,th=p.scrollHeight,pw=1123-60,ph=794-60;p.style.zoom=Math.min(pw/tw,ph/th,1)*0.93}
-window.addEventListener("beforeprint",()=>fitPrint(true));window.addEventListener("afterprint",()=>fitPrint(false));
+window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains("pimg"))fitPrint(true)});window.addEventListener("afterprint",()=>fitPrint(false));
 /* ---------- 設定視窗 ---------- */
 let dtab="staff";
 function openDlg(t){dtab=t||dtab;drawDlg();$("dlg").showModal()}
@@ -364,7 +395,8 @@ document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{mode=r.
 $("prev").onclick=()=>{const{y,m}=parseYM(cur);cur=m===1?ym2(y-1,12):ym2(y,m-1);undoS=[];redoS=[];render();check()};
 $("next").onclick=()=>{const{y,m}=parseYM(cur);cur=m===12?ym2(y+1,1):ym2(y,m+1);undoS=[];redoS=[];render();check()};
 $("today").onclick=()=>{cur=now.getFullYear()+"-"+p2(now.getMonth()+1);undoS=[];redoS=[];render();check()};
-$("undo").onclick=undo;$("redo").onclick=redo;$("bPng").onclick=exportPng;$("bPrint").onclick=()=>window.print();
+$("undo").onclick=undo;$("redo").onclick=redo;$("bPng").onclick=exportPng;$("bPrint").onclick=printPng;
+window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="p"){e.preventDefault();printPng()}});
 $("bXlsx").onclick=exportXlsx;$("bXin").onclick=()=>$("fx").click();$("bSet").onclick=()=>openDlg("staff");
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.target.matches("input,textarea")){if(e.key==="z"){e.preventDefault();undo()}if(e.key==="y"){e.preventDefault();redo()}}});
 function clearPerson(n){const M=mon(),c=M.cells[n]||{},ks=Object.keys(c);
@@ -509,5 +541,19 @@ $("emBody").onchange=e=>{const mn=e.target.dataset&&e.target.dataset.em;
  if(mn!==undefined){S.emMax=S.emMax||{};S.emMax[mn]=Math.max(0,parseInt(e.target.value)||0);save();emScope=true;drawEmpty();return}
  const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
  const off=new Set(S.emOff||[]);e.target.checked?off.delete(n):off.add(n);S.emOff=[...off];save();drawEmpty()};
+/* ---------- last open（全協會共用）----------
+   LASTOPEN_DB 填 Firebase Realtime Database 的網址（不含結尾斜線），例：
+   https://pbmfirebase-default-rtdb.asia-southeast1.firebasedatabase.app
+   留空＝只記錄本機（本瀏覽器）。 */
+const LASTOPEN_DB="";
+(async function(){const K="pbl_last_open",el=$("lastOpen"),now=Date.now(),z=n=>String(n).padStart(2,"0");
+ const fmt=t=>{const d=new Date(t);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+ const local=()=>{try{const p=+localStorage.getItem(K);localStorage.setItem(K,now);return p}catch(e){return 0}};
+ if(!LASTOPEN_DB){const p=local();el.textContent="last open: "+(p?fmt(p):"首次開啟")+"（僅本機紀錄）";return}
+ const url=LASTOPEN_DB.replace(/\/+$/,"")+"/pbl_last_open.json";
+ try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw 0;const prev=await r.json();
+  const w=await fetch(url,{method:"PUT",body:JSON.stringify(now)});if(!w.ok)throw 0;
+  el.textContent="last open: "+(prev?fmt(+prev):"首次開啟")}
+ catch(e){const p=local();el.textContent="last open: "+(p?fmt(p):"—")+"（雲端連不上，顯示本機紀錄）"}})();
 palette();render();check();
 </script></body></html>
