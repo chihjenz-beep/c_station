@@ -11,8 +11,37 @@ button{padding:8px 12px;margin:3px 4px 3px 0;font-size:.95rem;border:0;border-ra
 table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left;vertical-align:top}small{color:#666}.hint{background:#fff8e1;border-radius:6px;padding:6px 8px;font-size:.85rem;margin:6px 0}
 .dw{display:flex;gap:4px;position:relative}.dw button{margin:0;padding:4px 9px}#datep{position:absolute;left:0;bottom:0;width:100%;height:0;padding:0;border:0;opacity:0;pointer-events:none}.dt.bad{border-color:#a33;background:#fff0f0}.warn{color:#a33;font-weight:700}.ok{color:#2f7d6d;font-weight:700}.na{color:#999}
 @media print{#tabs,button,#cases,#io,.noprint{display:none!important}.sec{display:none!important}#sec-sum{display:block!important}}
-</style></head><body>
-<h1>口腔・吞嚥個案整合評估</h1>
+</style><style>
+:root{--bg:#fbf5ea;--card:#fffdf8;--line:#ecd9bf;--ink:#4a3a2c;--mute:#8a7761;--pri:#347a5c;--pri2:#e7f3ec;--acc:#b8610f;--acc2:#fde7c8;--sec:#7b6a58;--bad:#b5483a;--good:#2f7d5b}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5;font-size:16px}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:2px 0 8px;border-radius:18px;background:linear-gradient(135deg,#fde9cc 0%,#fbd9b0 55%,#f6e8c8 100%);box-shadow:0 2px 8px rgba(150,100,40,.18)}
+.banner .bi{font-size:2rem;background:#fffaf0;border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(150,100,40,.25);flex:none}
+.banner h1{font-size:1.3rem;margin:0;color:#6b3f12;letter-spacing:.03em}.banner .bs{font-size:.85rem;color:#8a5a2b;margin-top:2px}
+.c{background:var(--card);border-radius:16px;box-shadow:0 2px 8px rgba(120,80,30,.12);border:1px solid #f3e6d1}
+h2{color:#6b3f12}
+.r>label{color:var(--mute)}
+input[type=text],input[type=date],select{border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
+input[type=text]:focus,input[type=date]:focus,select:focus{outline:2px solid #f0b266;border-color:#e0902f}
+fieldset{border:1.5px solid var(--line);border-radius:14px;background:#fffefb}
+legend{color:#6b3f12}
+fieldset label{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+fieldset label:has(input:checked){background:var(--acc2);border-color:#e0902f;color:#5a3208;font-weight:600}
+input[type=radio],input[type=checkbox]{accent-color:#c96f1f}
+button{background:var(--pri);border-radius:12px;font-family:inherit;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}button.s{background:var(--sec)}button.d{background:var(--bad)}
+#tabs{background:var(--bg)}#tabs button{background:#f6e7d2;color:#6b4423;border-radius:14px;box-shadow:none}#tabs button.on{background:var(--acc);color:#fff;box-shadow:0 1px 4px rgba(150,90,20,.35)}
+.res,.sec .res{color:var(--acc)}.sec .res{background:var(--card);border-bottom:1.5px dashed var(--line)}
+.hint{background:#fff3d6;border-left:4px solid #e0902f;border-radius:8px;color:#5a4220}
+#bar{background:#fff7ea;border:1px solid #f3e0c0;border-radius:18px 18px 0 0;box-shadow:0 -3px 10px rgba(120,80,30,.18)}
+.warn{color:var(--bad)}.ok{color:var(--good)}.na{color:#a89883}
+th{background:#faefdc;color:#6b4423}td,th{border-bottom:1px solid #f0e2cc}
+small{color:var(--mute)}
+details.c summary{color:#6b3f12}
+dialog{background:var(--card);color:var(--ink);border-radius:18px}
+.dt.bad{border-color:var(--bad);background:#fff0ec}
+@media print{body{background:#fff}}
+</style>
+</head><body>
+<div class="banner"><div class="bi">🌿</div><div><h1>口腔・吞嚥個案整合評估</h1><div class="bs">用心守護每一位長輩的口腔與吞嚥健康</div></div></div>
 <div class="c"><div class="r">
 <label>姓名<input type="text" id="name"></label><label>身分證字號（選填）<input type="text" id="pid"></label>
 <label>性別<select id="sex"><option></option><option>男</option><option>女</option></select></label>
