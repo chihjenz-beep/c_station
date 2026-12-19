@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心理學開源量表自評手冊</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1f2a2e;--mute:#66757a;--line:#d9dfdc;--acc:#2f6f73;--acc2:#e7f1f0;--warn:#b3402a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#162022;--card:#1e2b2e;--ink:#e6eeee;--mute:#93a5a8;--line:#33464a;--acc:#6fc0c4;--acc2:#23383b;--warn:#ff9b84;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{padding:24px 16px 8px;max-width:860px;margin:auto}
+h1{margin:0;font-size:1.5rem}header p{margin:4px 0;color:var(--mute);font-size:.9rem}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:860px;margin:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:860px;margin:auto;padding:8px 16px 60px}
+.sec{display:none}.sec.on{display:block}
+.intro{background:var(--acc2);border-radius:8px;padding:10px 14px;font-size:.92rem;margin-bottom:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.q p{margin:0 0 6px}.q .n{color:var(--mute);margin-right:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{flex:1 1 auto;min-width:64px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.88rem;cursor:pointer}
+.opts input{position:absolute;opacity:0}
+.opts label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+.opts label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.sub{margin:16px 0 6px;font-weight:700;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=number],input[type=time],input[type=text]{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:6px;padding:5px 8px;font:inherit;width:110px}
+input[type=text]{width:220px}
+.res{background:var(--card);border:2px solid var(--acc);border-radius:10px;padding:14px 16px;margin-top:16px}
+.res h3{margin:0 0 6px}.big{font-size:1.6rem;font-weight:700;color:var(--acc)}
+.warn{color:var(--warn);font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:2px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
+.fl{display:flex;justify-content:space-between;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools button{border:1px solid var(--acc);background:var(--card);color:var(--acc);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.note{color:var(--mute);font-size:.85rem;margin-top:16px}
+@media print{nav,.tools{display:none}.sec{display:block!important;break-inside:avoid}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+<h1>心理學開源量表自評手冊</h1>
+<p>PHQ-9 憂鬱篩檢 ／ RSES 自尊 ／ PSQI 睡眠品質 ／ IPIP-50 大五人格</p>
+<p>受測者：<input type="text" id="who" placeholder="姓名"> 　填寫日期：<input type="text" id="dt" style="width:120px"></p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const FREQ=["從未發生","每週少於1次","每週1～2次","每週3次以上"];
+const T={
+phq:{name:"PHQ-9 憂鬱",intro:"請回想過去兩個星期內，您受到下列問題困擾的頻率為何？",opts:["完全沒有","幾天","一半以上的天數","幾乎每天"],start:0,
+items:["做事時提不起勁或沒有樂趣。","感到心情低落、沮喪或絕望。","入睡困難、睡不安穩或睡眠過多。","感覺疲倦或沒有活力。","食慾不振或吃太多。","覺得自己很糟，或覺得自己很失敗，或讓自己或家人失望。","對事物專注有困難，例如閱讀報紙或看電視時。","動作或說話速度緩慢到別人已經察覺？或正好相反，煩躁或坐立不安、動來動去的情況比平常更嚴重？","有不如死掉或用某種方式傷害自己的念頭。"]},
+rses:{name:"RSES 自尊",intro:"請根據您平時對自己的整體感受作答。",opts:["非常不同意","不同意","同意","非常同意"],start:1,
+items:["總的來說，我對自己是滿意的。","-有時候，我覺得自己一無是處。","我覺得自己有許多優點。","我能像大多數人一樣把事情做好。","-我覺得自己沒有什麼值得驕傲的地方。","-有時候，我確實覺得自己很沒用。","我覺得自己是一個有價值的人，至少與他人處於同等水平。","-我希望我能更尊重自己。","-總的來說，我傾向於覺得自己是一個失敗者。","我對自己抱持著正向（積極）的態度。"]},
+ipip:{name:"IPIP-50 大五人格",intro:"請依「您平常實際的樣子」，而非希望成為的樣子，評估下列描述符合您的程度。",opts:["非常不符合","不太符合","中立","還算符合","非常符合"],start:1}
+};
+// IPIP-50: 因素 E外向 N神經質 A親和 C盡責 O開放；前綴 - 為反向題
+const IP={
+E:["我是聚會的焦點人物","-我話不多","我和人相處時很自在","-我習慣待在不起眼的地方","我會主動開啟話題","-我沒什麼話可說","在聚會上我會和很多不同的人交談","-我不喜歡引人注意","我不介意成為眾人注目的中心","-面對陌生人我很安靜"],
+N:["我很容易感到壓力","-我大多時候都很放鬆","我會為許多事情擔憂","-我很少感到憂鬱","我很容易被打擾","我很容易心煩意亂","我的情緒變化很大","我常有情緒起伏","我很容易被激怒","我常感到憂鬱低落"],
+A:["-我很少關心別人","我對人感興趣","-我會說話傷人","我能體會別人的感受","-我對別人的問題不感興趣","我心腸很軟","-我其實對別人沒什麼興趣","我願意為他人撥出時間","我能感受到別人的情緒","我能讓人感到自在"],
+C:["我總是有所準備","-我會到處亂放東西","我注意細節","-我會把事情弄得一團亂","我會馬上把雜務做完","-我常忘記把東西放回原位","我喜歡井然有序","-我會逃避自己的責任","我會按照行程表做事","我對工作要求嚴謹"],
+O:["我的詞彙量豐富","-我不容易理解抽象的概念","我有豐富的想像力","-我對抽象的概念沒有興趣","我常有絕佳的點子","-我的想像力不太好","我很快就能理解事情","我會使用較艱深的字詞","我會花時間反思事情","我的腦中充滿各種想法"]
+};
+const FN={E:"外向性",N:"神經質（情緒不穩定）",A:"親和性",C:"盡責性",O:"開放性"};
+// 交錯排列 50 題：E1,N1,A1,C1,O1,E2…
+T.ipip.items=[];T.ipip.f=[];
+for(let i=0;i<10;i++)for(const k of "ENACO"){T.ipip.items.push(IP[k][i]);T.ipip.f.push(k)}
+const S=JSON.parse((()=>{try{return localStorage.getItem("psy")}catch(e){return null}})()||"{}");
+const save=()=>{try{localStorage.setItem("psy",JSON.stringify(S))}catch(e){}};
+const rv=t=>t.startsWith("-");
+function radios(name,opts,start){return '<div class="opts">'+opts.map((o,i)=>`<label><input type="radio" name="${name}" value="${i+start}"${S[name]==i+start?" checked":""}>${o}</label>`).join("")+'</div>'}
+function scale(k){const t=T[k];return `<div class="intro">${t.intro}</div>`+t.items.map((s,i)=>`<div class="q"><p><span class="n">${i+1}.</span>${rv(s)?s.slice(1)+"（反向題）":s}</p>${radios(k+i,t.opts,t.start)}</div>`).join("")+`<div class="res" id="r_${k}"></div>`}
+function psqi(){
+const q=(id,txt,o,s)=>`<div class="q"><p>${txt}</p>${radios(id,o,s)}</div>`;
+const n=(id,u,w)=>`<input type="number" min="0" id="${id}" value="${S[id]??""}" style="width:${w||80}px"> ${u}`;
+let h=`<div class="intro">請根據過去一個月多數日子裡的睡眠習慣與實際情況填寫。</div><div class="sub">基本作息</div>
+<div class="q"><p>1. 通常幾點上床睡覺？</p><input type="time" id="bed" value="${S.bed||""}"></div>
+<div class="q"><p>2. 上床後通常需要幾分鐘才能入睡？</p>${n("lat","分鐘")}</div>
+<div class="q"><p>3. 早上通常幾點起床？</p><input type="time" id="wake" value="${S.wake||""}"></div>
+<div class="q"><p>4. 每晚實際睡著的時間大約多久？</p><div class="row">${n("sh","小時")}${n("sm","分")}</div></div>
+<div class="sub">第 5 題：因以下情況而睡不好的頻率</div>`;
+"無法在30分鐘內入睡,半夜或清晨醒來,需要起床去上廁所,呼吸不順暢,咳嗽或打鼾很大聲,感覺太冷,感覺太熱,做惡夢,身體疼痛,其他原因".split(",").forEach((s,i)=>{h+=q("s5"+i,`5${"abcdefghij"[i]}. ${s}${i==9?' <input type="text" id="s5t" placeholder="請說明" value="'+(S.s5t||"")+'">':""}`,FREQ,0)});
+h+=`<div class="sub">主觀評估與日間影響</div>`+q("s6","6. 整體而言，您認為過去一個月自己的睡眠品質如何？",["非常好","還算好","還算差","非常差"],0)+q("s7","7. 多常靠服用藥物（處方或成藥）來幫助入睡？",FREQ,0)+q("s8","8. 在開車、吃飯或參與社交活動時，難以保持清醒的頻率？",FREQ,0)+q("s9","9. 在打起精神完成事情上有多大困難？",["完全沒有","只有一點點","有點困難","非常困難"],0);
+return h+'<div class="res" id="r_psqi"></div>'}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const band=(v,b)=>b.find(x=>v<=x[0])[1];
+function bars(v,max){return `<div class="bar"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`}
+const R={};
+function calc(){
+// PHQ
+let a=[...Array(9)].map((_,i)=>S["phq"+i]);let n=a.filter(x=>x!=null).length;
+let v=sum(a.map(x=>+x||0));
+R.phq={done:n==9,html:n<9?`尚未完成（${n}/9）`:`<div class="big">${v} / 27 分</div>${bars(v,27)}${band(v,[[4,"無／極輕微憂鬱"],[9,"輕度憂鬱"],[14,"中度憂鬱"],[19,"中重度憂鬱"],[27,"重度憂鬱"]])}`+(a[8]>=1?`<p class="warn">第 9 題 ≥ 1 分，可能有自傷意念。建議主動向親友求助，或洽身心科、心理諮商；也可撥打 1925（安心專線，24 小時）。若有立即危險請撥 119。</p>`:""),sum:n==9?v+" / 27　"+band(v,[[4,"無／極輕微"],[9,"輕度"],[14,"中度"],[19,"中重度"],[27,"重度"]]):"未完成"};
+// RSES
+a=[...Array(10)].map((_,i)=>S["rses"+i]);n=a.filter(x=>x!=null).length;
+v=sum(a.map((x,i)=>x==null?0:rv(T.rses.items[i])?5-x:+x));
+let bd=v<15?"自尊偏低（容易自我懷疑或過度批判）":v<=25?"正常／中等自尊範圍":"高自尊";
+R.rses={done:n==10,html:n<10?`尚未完成（${n}/10）`:`<div class="big">${v} / 40 分</div>${bars(v,40)}${bd}<p class="note">反向題（2, 5, 6, 8, 9）已自動反轉計分。</p>`,sum:n==10?v+" / 40　"+bd.split("（")[0]:"未完成"};
+// IPIP
+a=[...Array(50)].map((_,i)=>S["ipip"+i]);n=a.filter(x=>x!=null).length;
+const f={E:0,N:0,A:0,C:0,O:0};
+a.forEach((x,i)=>{if(x!=null)f[T.ipip.f[i]]+=rv(T.ipip.items[i])?6-x:+x});
+const lv=s=>s<=23?"偏低":s<=36?"中等":"偏高";
+R.ipip={done:n==50,html:n<50?`尚未完成（${n}/50）。目前各因素為暫計值。`:"",sum:n==50?Object.keys(f).map(k=>FN[k].slice(0,3)+f[k]).join("　"):"未完成"};
+if(n>0)R.ipip.html+=Object.keys(f).map(k=>`<div class="fl"><span>${FN[k]}</span><b>${f[k]} / 50（${lv(f[k])}）</b></div>${bars(f[k],50)}`).join("")+`<p class="note">每因素 10 題、10～50 分；「偏低／中等／偏高」以 ≤23、24～36、≥37 概略區分，僅供自我覺察，非常模分數。</p>`;
+// PSQI
+const g=id=>S[id];const num=id=>S[id]===""||S[id]==null?null:+S[id];
+const need=["bed","wake","lat","sh","sm"].every(k=>S[k]!=null&&S[k]!=="")&&[...Array(10)].every((_,i)=>g("s5"+i)!=null)&&["s6","s7","s8","s9"].every(k=>g(k)!=null);
+if(!need){let c=[..."bed,wake,lat,sh,sm,s6,s7,s8,s9".split(","),...[...Array(10)].map((_,i)=>"s5"+i)].filter(k=>S[k]!=null&&S[k]!=="").length;R.psqi={done:false,html:`尚未完成（${c}/19 項）`,sum:"未完成"}}
+else{
+const tm=s=>{const[h,m]=s.split(":");return +h*60+ +m};
+const tib=(tm(S.wake)-tm(S.bed)+1440)%1440||1440;
+const sl=+S.sh*60+ +S.sm;const eff=sl/tib*100;
+const lat=+S.lat;
+const c1=+S.s6,c2l=lat<=15?0:lat<=30?1:lat<=60?2:3,c2s=c2l+ +S.s50,c2=c2s==0?0:c2s<=2?1:c2s<=4?2:3;
+const hr=sl/60,c3=hr>7?0:hr>=6?1:hr>=5?2:3;
+const c4=eff>=85?0:eff>=75?1:eff>=65?2:3;
+const d=sum([1,2,3,4,5,6,7,8,9].map(i=>+S["s5"+i])),c5=d==0?0:d<=9?1:d<=18?2:3;
+const c6=+S.s7,e=+S.s8+ +S.s9,c7=e==0?0:e<=2?1:e<=4?2:3;
+const cs=[c1,c2,c3,c4,c5,c6,c7],tot=sum(cs);
+const nm=["主觀睡眠品質","入睡潛伏期","睡眠時數","睡眠效率","睡眠困擾","使用安眠藥","日間功能障礙"];
+R.psqi={done:true,html:`<div class="big">${tot} / 21 分</div>${bars(tot,21)}${tot>5?'<span class="warn">總分 > 5：睡眠品質可能不佳，建議留意睡眠衛生或就醫評估。</span>':"總分 ≤ 5：睡眠品質大致良好。"}<table>${nm.map((x,i)=>`<tr><td>${x}</td><td>${cs[i]} 分</td></tr>`).join("")}</table><p class="note">在床時間約 ${Math.floor(tib/60)} 小時 ${tib%60} 分，睡眠效率約 ${eff.toFixed(0)}%。</p>`,sum:tot+" / 21　"+(tot>5?"睡眠品質不佳":"睡眠品質良好")}}
+for(const k of ["phq","rses","ipip","psqi"])$("#r_"+k).innerHTML=`<h3>${T[k]?T[k].name:"PSQI 睡眠品質"}結果</h3>`+R[k].html;
+// overall
+$("#r_all").innerHTML=`<table>${["phq","rses","psqi","ipip"].map(k=>`<tr><th>${T[k]?T[k].name:"PSQI 睡眠品質"}</th><td>${R[k].sum}</td></tr>`).join("")}</table>`;
+}
+// build
+const tabs=[["phq","PHQ-9"],["rses","RSES"],["psqi","PSQI"],["ipip","IPIP-50"],["all","總覽"]];
+$("#nav").innerHTML=tabs.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join("");
+$("#main").innerHTML=`<section class="sec" id="s_phq">${scale("phq")}</section><section class="sec" id="s_rses">${scale("rses")}</section><section class="sec" id="s_psqi">${psqi()}</section><section class="sec" id="s_ipip">${scale("ipip")}</section>
+<section class="sec" id="s_all"><div class="intro">四份量表的結果彙整。</div><div class="res" id="r_all"></div>
+<div class="tools"><button id="pr">列印／存成 PDF</button><button id="ex">匯出 JSON</button><button id="clr">清除全部作答</button></div>
+<p class="note">使用提醒：本手冊所收錄之量表皆為公開工具，定位為「自我覺察」與「初步篩檢」。結果可供個人追蹤狀態，或於就診、心理諮商時提供專業人員參考，不能取代專業臨床診斷。IPIP 人格量表無好壞之分。資料僅儲存於本機瀏覽器。</p></section>`;
+function show(k){document.querySelectorAll(".sec").forEach(e=>e.classList.toggle("on",e.id=="s_"+k));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));scrollTo(0,0)}
+$("#nav").onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};
+$("#main").addEventListener("input",e=>{const t=e.target;if(!t.id&&!t.name)return;S[t.name||t.id]=t.type=="radio"?+t.value:t.value;save();calc()});
+["who","dt"].forEach(id=>{$("#"+id).value=S[id]||"";$("#"+id).oninput=e=>{S[id]=e.target.value;save()}});
+if(!S.dt){const d=new Date();$("#dt").value=S.dt=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+$("#pr").onclick=()=>print();
+$("#ex").onclick=()=>{const b=new Blob([JSON.stringify({答案:S,結果:Object.fromEntries(Object.entries(R).map(([k,v])=>[k,v.sum]))},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="psych_scales.json";a.click()};
+$("#clr").onclick=()=>{if(confirm("確定清除全部作答？")){try{localStorage.removeItem("psy")}catch(e){}location.reload()}};
+calc();show("phq");
+</script>
+</body>
+</html>
