@@ -1,28 +1,30 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>口腔・吞嚥個案整合評估</title><style>
-body{font-family:system-ui,"Noto Sans TC",sans-serif;max-width:860px;margin:0 auto;padding:12px;background:#f5f7f6;color:#222}
-h1{font-size:1.25rem;margin:6px 0}h2{font-size:1.05rem;margin:4px 0 8px}.c{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
-.r{display:flex;gap:8px;flex-wrap:wrap}.r>label{flex:1 1 180px;font-size:.85rem}input[type=text],input[type=date],select{width:100%;padding:8px;font-size:1rem;box-sizing:border-box}
-fieldset{border:1px solid #ccd;border-radius:8px;margin:8px 0}legend{font-weight:600;font-size:.95rem}fieldset label{display:block;padding:6px 4px;font-size:.95rem}
+body{font-family:system-ui,"Noto Sans TC",sans-serif;max-width:960px;margin:0 auto;padding:6px 8px;background:#f5f7f6;color:#222}
+h1{font-size:1.1rem;margin:2px 0 4px}h2{font-size:1.05rem;margin:4px 0 8px}.c{background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;box-shadow:0 1px 3px #0002}
+.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:4px 8px}.r>label{font-size:.78rem;color:#555}input[type=text],input[type=date],select{width:100%;padding:5px 7px;font-size:1rem;box-sizing:border-box}
+fieldset{border:1px solid #ccd;border-radius:8px;margin:4px 0;padding:2px 8px 6px;min-width:0}legend{font-weight:600;font-size:.88rem;padding:0 4px}fieldset label{display:inline-block;padding:4px 10px;margin:2px 4px 2px 0;border:1px solid #cdd;border-radius:16px;font-size:.9rem}fieldset label:has(input:checked){background:#d8efe9;border-color:#2f7d6d}fieldset.lg label{display:block;border-radius:8px;padding:5px 8px}fieldset input[type=radio],fieldset input[type=checkbox]{margin:0 4px 0 0}.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 10px}.fg .wide{grid-column:1/-1}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px}.tt{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:4px 0;font-size:.7rem;text-align:center}.tt select{padding:2px;font-size:.8rem}
-button{padding:10px 14px;margin:4px 4px 4px 0;font-size:1rem;border:0;border-radius:8px;background:#2f7d6d;color:#fff;cursor:pointer}button.s{background:#667}button.d{background:#a33;padding:4px 8px;font-size:.8rem}
-#tabs{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;background:#f5f7f6;padding:6px 0;z-index:5}#tabs button{background:#dde5e2;color:#234;margin:0;padding:8px 12px;font-size:.9rem;position:relative}#tabs button.on{background:#2f7d6d;color:#fff}
+button{padding:8px 12px;margin:3px 4px 3px 0;font-size:.95rem;border:0;border-radius:8px;background:#2f7d6d;color:#fff;cursor:pointer}button.s{background:#667}button.d{background:#a33;padding:4px 8px;font-size:.8rem}
+#tabs{display:flex;flex-wrap:wrap;gap:3px;position:sticky;top:0;background:#f5f7f6;padding:4px 0;z-index:5}#tabs button{background:#dde5e2;color:#234;margin:0;padding:6px 9px;font-size:.85rem;position:relative}#tabs button.on{background:#2f7d6d;color:#fff}
 #tabs button i{font-style:normal;font-size:.7rem;margin-left:4px;opacity:.85}
-.sec{display:none}.sec.on{display:block}.res{font-size:1.05rem;font-weight:700;color:#a33;margin-top:6px}
+.sec{display:none}.sec.on{display:block}.res{font-size:.95rem;font-weight:700;color:#a33}.sec .res{position:sticky;top:var(--tb,40px);background:#fff;z-index:4;padding:4px 0;margin-bottom:2px;border-bottom:1px solid #eee}.res br{display:none}#bar{position:sticky;bottom:0;display:flex;gap:6px;padding:6px;z-index:6;margin:6px 0 0;box-shadow:0 -2px 6px #0002}#bar button{flex:1;margin:0}#pv{display:none}dialog{border:0;border-radius:10px;padding:12px;width:min(420px,92vw);box-shadow:0 4px 20px #0005}dialog select{font-size:.95rem}@media print{body.pv>*:not(#pv){display:none!important}body.pv #pv{display:block!important}}details.c summary{cursor:pointer;font-size:.95rem}.sec .hint{margin:2px 0}
 table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left;vertical-align:top}small{color:#666}.hint{background:#fff8e1;border-radius:6px;padding:6px 8px;font-size:.85rem;margin:6px 0}
-.warn{color:#a33;font-weight:700}.ok{color:#2f7d6d;font-weight:700}.na{color:#999}
-@media print{#tabs,button,#cases,.noprint{display:none!important}.sec{display:none!important}#sec-sum{display:block!important}}
+.dt.bad{border-color:#a33;background:#fff0f0}.warn{color:#a33;font-weight:700}.ok{color:#2f7d6d;font-weight:700}.na{color:#999}
+@media print{#tabs,button,#cases,#io,.noprint{display:none!important}.sec{display:none!important}#sec-sum{display:block!important}}
 </style></head><body>
 <h1>口腔・吞嚥個案整合評估</h1>
-<div class="c"><h2>個案基本資料（六張表共用）</h2><div class="r">
+<div class="c"><div class="r">
 <label>姓名<input type="text" id="name"></label><label>身分證字號（選填）<input type="text" id="pid"></label>
 <label>性別<select id="sex"><option></option><option>男</option><option>女</option></select></label>
-<label>出生日期<input type="date" id="birth"></label><label>評估日期<input type="date" id="date"></label><label>評估人員（選填）<input type="text" id="who"></label></div>
-<small id="age"></small></div>
+<label>出生日期<input type="text" id="birth" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 19500315 或 0390315"></label><label>評估日期<input type="text" id="date" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 20261218 或 1151218"></label><label>評估人員（選填）<input type="text" id="who"></label></div>
+<small id="age"></small> <small style="color:#888">日期可直接打字：19500315（西元）或 0390315（民國）</small></div>
 <div id="tabs"></div><div id="secs"></div>
-<div class="c noprint"><button id="sv">儲存本次評估</button><button class="s" id="nw">新個案／清空</button><button class="s" id="pr">列印整合報告</button></div>
-<div class="c" id="cases"><h2>已存個案紀錄</h2><small>僅存在本機瀏覽器（localStorage）。同姓名＋身分證＋評估日期再儲存會覆蓋。</small>
-<div style="overflow-x:auto"><table id="tb"></table></div>
-<button class="s" id="exc">匯出 CSV（彙總）</button><button class="s" id="exj">備份 JSON</button><button class="s" id="imj">匯入 JSON</button><input type="file" id="fj" accept=".json" style="display:none"></div>
+<div class="c noprint" id="bar"><button id="sv">儲存本次評估</button><button class="s" id="nw">新個案／清空</button><button class="s" id="pr">列印整合報告</button></div>
+<details class="c" id="cases"><summary><b>已存個案紀錄</b> <span id="cnt"></span></summary><small>僅存在本機瀏覽器（localStorage）。同姓名＋身分證＋評估日期再儲存會覆蓋。</small>
+<div style="overflow-x:auto"><table id="tb"></table></div></details>
+<div class="c noprint" id="io"><button class="s" id="exc">匯出 CSV（彙總）</button><button class="s" id="exj">備份 JSON</button><button class="s" id="imj">匯入 JSON</button><input type="file" id="fj" accept=".json" style="display:none"></div>
+<div id="pv"></div>
+<dialog id="pd"><b>選擇列印個案（可複選）</b><br><small>勾選要列印的個案，每位個案一頁；不會更動目前表單</small><div style="margin:6px 0"><button class="s" id="pall">全選</button><button class="s" id="pnone">清除</button></div><div id="ps" style="max-height:50vh;overflow:auto;margin:4px 0;border:1px solid #ddd;border-radius:6px;padding:2px 6px"></div><div><button id="pgo">列印</button><button class="s" id="pcx">取消</button></div></dialog>
 <script>
 const YN=[["是",1],["否",0]];
 const E10=["1. 吞嚥問題是否導致我的體重下降","2. 吞嚥是否干擾我外出飲食","3. 吞嚥液狀物需額外費力","4. 吞嚥固狀物需額外費力","5. 吞服藥丸時需額外特別費力","6. 吞嚥是否會導致疼痛","7. 飲食的愉悅是否為吞嚥問題影響","8. 吞嚥食物時會黏著咽喉","9. 吃東西時是否會咳嗽","10. 吞嚥時是否有壓迫感"];
@@ -76,17 +78,25 @@ judge:t=>t>=3?'<span>≥3分：可能有吞嚥能力及安全問題，建議與�
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],K='oral_cases_v1',INFO=['name','pid','sex','birth','date','who'];
 const TS=['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28','48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
 const strip=h=>String(h??'').replace(/<[^>]+>/g,'');
-$('#date').value=new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function nd(t){t=String(t||'').trim();if(!t)return'';let y,m,d;const parts=t.split(/[\/.\-\s年月日]+/).filter(Boolean);
+ if(parts.length==3&&parts.every(x=>/^\d+$/.test(x))){y=+parts[0];m=+parts[1];d=+parts[2];if(parts[0].length<=3)y+=1911}
+ else if(/^\d+$/.test(t)){if(t.length==8){y=+t.slice(0,4);m=+t.slice(4,6);d=+t.slice(6)}else if(t.length==7){y=+t.slice(0,3)+1911;m=+t.slice(3,5);d=+t.slice(5)}else if(t.length==6){y=+t.slice(0,2)+1911;m=+t.slice(2,4);d=+t.slice(4)}else return null}
+ else return null;
+ const dt=new Date(y,m-1,d);if(dt.getFullYear()!=y||dt.getMonth()!=m-1||dt.getDate()!=d||y<1850||y>2200)return null;
+ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+$$('.dt').forEach(e=>{e.onblur=()=>{const v=nd(e.value);e.classList.toggle('bad',v===null);if(v)e.value=v;refresh()}});
+$('#date').value=today();
 // ---- render
 $('#tabs').innerHTML=SC.map(s=>`<button data-t="${s.k}">${s.t}<i id="b-${s.k}"></i></button>`).join('')+'<button data-t="sum">整合摘要</button>';
-$('#secs').innerHTML=SC.map(s=>{let h=`<div class="c sec" id="sec-${s.k}"><h2>${s.t}</h2>`;
- for(const it of s.items){h+=`<fieldset><legend>${it.label}</legend>`;
+$('#secs').innerHTML=SC.map(s=>{let h=`<div class="c sec" id="sec-${s.k}"><div class="res" id="r-${s.k}"></div><div class="hint" id="h-${s.k}" style="display:none"></div><div class="fg">`;
+ for(const it of s.items){const cl=(it.t=='teeth'||it.t=='note')?'wide':(it.opts&&it.opts.some(o=>o[0].length>12))?'lg wide':'';h+=`<fieldset class="${cl}"><legend>${it.label}</legend>`;
   if(it.t=='tci')h+='<div class="g3">'+[...Array(9)].map((_,i)=>`<select data-s="${s.k}" data-k="tci"><option value="">格${i+1}</option><option>0</option><option>1</option><option>2</option></select>`).join('')+'</div>';
   else if(it.t=='teeth')h+=[0,16].map(o=>'<div class="tt">'+TS.slice(o,o+16).map(n=>`<div>${n}<select data-s="${s.k}" data-k="tooth" data-n="${n}"><option></option><option>D</option><option>M</option><option>RR</option><option>F</option></select></div>`).join('')+'</div>').join('');
   else if(it.t=='note')h+=`<input type="text" data-s="${s.k}" data-k="${it.id}">`;
   else h+=it.opts.map(o=>`<label><input type="${it.t=='check'?'checkbox':'radio'}" name="${s.k}_${it.id}" value="${o[0]}"> ${o[0]}${o.length>1&&s.show?` <small>(${o[1]}分)</small>`:''}</label>`).join('');
   h+='</fieldset>'}
- h+=`<div class="hint" id="h-${s.k}" style="display:none"></div><div class="res" id="r-${s.k}"></div><small>${s.ref}</small></div>`;return h}).join('')+'<div class="c sec" id="sec-sum"></div>';
+ h+=`</div><small>${s.ref}</small></div>`;return h}).join('')+'<div class="c sec" id="sec-sum"></div>';
 // ---- calc
 function calc(s){const a={};let tot=0,sc=false;
  for(const it of s.items){
@@ -101,7 +111,7 @@ function calc(s){const a={};let tot=0,sc=false;
  const started=s.k=='koushai'?Object.values(a).some(v=>v):ans>0;
  return{a,tot:sc?tot:'',ans,need,started,ok:ans==need,res:s.judge(tot,a)}}
 function refresh(){
- SC.forEach(s=>{const r=calc(s);$('#r-'+s.k).innerHTML=(r.tot!==''&&s.k!='koushai'?'總分：'+r.tot+(s.max?' / '+s.max:'')+'<br>':'')+r.res+(r.ok||s.k=='koushai'?'':'<br><small>尚有題目未作答（'+r.ans+'/'+r.need+'）</small>');
+ SC.forEach(s=>{const r=calc(s);$('#r-'+s.k).innerHTML=(r.tot!==''&&s.k!='koushai'?'總分：'+r.tot+(s.max?' / '+s.max:'')+'　｜　':'')+r.res+(r.ok||s.k=='koushai'?'':'　<small>尚有題目未作答（'+r.ans+'/'+r.need+'）</small>');
   $('#b-'+s.k).textContent=s.k=='koushai'?(r.started?'✓':''):(r.ok?'✓':r.ans?r.ans+'/'+r.need:'')});
  hints();summary();age()}
 function hints(){const k=calc(SC[0]).a,v=Object.entries(k).filter(([x])=>x[0]=='牙').map(x=>x[1]),n=s=>v.filter(x=>x==s).length;
@@ -110,28 +120,46 @@ function hints(){const k=calc(SC[0]).a,v=Object.entries(k).filter(([x])=>x[0]=='
  set('of5',has?`參考口篩表：缺牙 ${n('M')} 顆、殘根 ${n('RR')} 顆，天然牙約 ${nat} 顆（以 32 顆含智齒計，未排除先天缺牙／拔除智齒，請人工確認）。`:'');
  const dn=k.up&&k.lo?(k.up=='無'&&k.lo=='無'?'口篩表：上下顎皆無假牙。':'口篩表：已有假牙（上顎「'+k.up+'」、下顎「'+k.lo+'」）。'):'';
  set('ofi8',dn);set('ohat',has?`參考口篩表：窩洞 D ${n('D')}、缺牙 M ${n('M')}、殘根 RR ${n('RR')}，天然牙約 ${nat} 顆。`:'')}
-function age(){const b=$('#birth').value,d=$('#date').value||new Date().toISOString().slice(0,10);if(!b){$('#age').textContent='';return}
+function age(){const b=nd($('#birth').value),d=nd($('#date').value)||today();if(b===null||nd($('#date').value)===null&&$('#date').value){$('#age').textContent=($('#birth').classList.contains('bad')||$('#date').classList.contains('bad'))?'日期格式不正確':'';return}if(!b){$('#age').textContent='';return}
  let a=new Date(d).getFullYear()-new Date(b).getFullYear();const bd=new Date(b),dd=new Date(d);if(dd.getMonth()<bd.getMonth()||(dd.getMonth()==bd.getMonth()&&dd.getDate()<bd.getDate()))a--;$('#age').textContent='評估時年齡：'+a+' 歲'}
-function info(){const o={};INFO.forEach(k=>o[k]=$('#'+k).value);return o}
-function summary(){const o=info(),rs=SC.map(s=>({s,r:calc(s)}));
- let h=`<h2>整合摘要</h2><div style="font-size:.9rem;margin-bottom:6px"><b>${o.name||'（未填姓名）'}</b>　${o.sex||''}　${o.birth?'生日 '+o.birth:''}　評估日期 ${o.date||''}　${$('#age').textContent}${o.who?'　評估人員 '+o.who:''}</div>`;
+function info(){const o={};INFO.forEach(k=>o[k]=$('#'+k).value);['birth','date'].forEach(k=>{const v=nd(o[k]);if(v)o[k]=v});return o}
+function ageTxt(b,d){b=nd(b);d=nd(d)||today();if(!b)return'';const bd=new Date(b),dd=new Date(d);let a=dd.getFullYear()-bd.getFullYear();if(dd.getMonth()<bd.getMonth()||(dd.getMonth()==bd.getMonth()&&dd.getDate()<bd.getDate()))a--;return '評估時年齡：'+a+' 歲'}
+const scItems=s=>s.items.filter(i=>i.opts&&i.t!='check'&&i.opts[0].length>1);
+function recR(s,rec){const a=(rec.a&&rec.a[s.k])||{},t=rec.sum?rec.sum[s.k]:'';let ans,need;
+ if(s.k=='tci'){ans=(a.grid||'').length;need=9}else{const it=scItems(s);ans=it.filter(i=>a[i.id]!==''&&a[i.id]!=null).length;need=it.length}
+ const started=s.k=='koushai'?Object.values(a).some(v=>v):ans>0;
+ return{a,tot:(t===''||t==null)?'':t,ans,need,started,ok:ans==need,res:s.judge(+t||0,a)}}
+function report(o,rs,ag){
+ let h=`<div style="font-size:.9rem;margin-bottom:6px"><b>${o.name||'（未填姓名）'}</b>　${o.sex||''}　${o.birth?'生日 '+o.birth:''}　評估日期 ${o.date||''}　${ag||''}${o.who?'　評估人員 '+o.who:''}</div>`;
  h+='<div style="overflow-x:auto"><table><tr><th>量表</th><th>分數</th><th>判定</th><th>完成</th></tr>';
- const order=["eat10","of5","ofi8","ohat","tci","koushai"];
- order.forEach(k=>{const {s,r}=rs.find(x=>x.s.k==k);
+ const g=k=>rs.find(x=>x.s.k==k).r;
+ ["eat10","of5","ofi8","ohat","tci","koushai"].forEach(k=>{const {s,r}=rs.find(x=>x.s.k==k);
   let cls='na',txt='尚未評估';
-  if(r.started){txt=strip(r.res);cls=s.cut?(s.cut(r.tot)&&r.ok?'warn':r.ok?'ok':'na'):'';
-   if(k=='eat10'&&r.ok)cls=r.tot>=3?'warn':'ok'}
+  if(r.started){txt=strip(r.res);cls=s.cut?(s.cut(r.tot)&&r.ok?'warn':r.ok?'ok':'na'):'';if(k=='eat10'&&r.ok)cls=r.tot>=3?'warn':'ok'}
   const tot=k=='koushai'?'—':(r.tot!==''&&r.started?r.tot+(s.max?' / '+s.max:''):'');
   h+=`<tr><td>${s.t}</td><td>${tot}</td><td class="${cls}">${txt}</td><td>${r.started?(k=='koushai'?'已填':r.ans+'/'+r.need):'—'}</td></tr>`});
  h+='</table></div>';
- const fl=[];const g=k=>rs.find(x=>x.s.k==k).r;
+ const fl=[];
  if(g('eat10').ok&&g('eat10').tot>=3)fl.push('EAT-10 ≥3 分：建議與醫師討論吞嚥評估');
  if(g('of5').ok&&g('of5').tot>=2)fl.push('OF-5 ≥2 項：有口腔衰弱表現');
  if(g('ofi8').ok&&g('ofi8').tot>=4)fl.push('OFI-8 ≥4 分：口腔衰弱');
  h+=fl.length?'<div class="hint"><b>需留意：</b><br>'+fl.map(x=>'• '+x).join('<br>')+(fl.length>=2?'<br><b>多項篩檢同時陽性，建議轉介牙科／語言治療。</b>':'')+'</div>':'<div class="hint">目前已完成的篩檢量表皆未達轉介切點。</div>';
  const same=L().filter(r=>(o.pid&&r.info.pid==o.pid)||(!o.pid&&o.name&&r.info.name==o.name)).sort((a,b)=>a.info.date>b.info.date?1:-1);
  if(same.length){h+='<h2 style="margin-top:12px">歷次紀錄（同一個案）</h2><div style="overflow-x:auto"><table><tr><th>日期</th><th>EAT-10</th><th>OF-5</th><th>OFI-8</th><th>OHAT</th><th>TCI%</th></tr>'+same.map(r=>`<tr><td>${r.info.date}</td><td>${r.sum.eat10??''}</td><td>${r.sum.of5??''}</td><td>${r.sum.ofi8??''}</td><td>${r.sum.ohat??''}</td><td>${r.sum.tci!=null&&r.sum.tci!==''?(r.sum.tci/18*100).toFixed(1):''}</td></tr>`).join('')+'</table></div>'}
- $('#sec-sum').innerHTML=h}
+ return h}
+function summary(){const rs=SC.map(s=>({s,r:calc(s)}));$('#sec-sum').innerHTML='<h2>整合摘要</h2>'+report(info(),rs,$('#age').textContent)}
+function printPages(arr){$('#pv').innerHTML=arr.map((h,i)=>`<div style="${i<arr.length-1?'page-break-after:always;break-after:page;':''}"><h1 style="font-size:1.3rem">口腔・吞嚥個案整合評估報告</h1>${h}<div style="margin-top:14px;font-size:.75rem;color:#666">列印日期：${today()}　（篩檢結果僅供參考，不能取代專業人員的臨床判斷）</div></div>`).join('');
+ document.body.classList.add('pv');addEventListener('afterprint',()=>document.body.classList.remove('pv'),{once:true});setTimeout(()=>print(),60)}
+const recHTML=rec=>report(rec.info,SC.map(s=>({s,r:recR(s,rec)})),ageTxt(rec.info.birth,rec.info.date));
+const curHTML=()=>report(info(),SC.map(s=>({s,r:calc(s)})),$('#age').textContent);
+function pr1(i){printPages([recHTML(L()[i])])}
+function openPick(){const l=L().map((r,i)=>({r,i})).sort((a,b)=>a.r.info.name==b.r.info.name?(a.r.info.date<b.r.info.date?1:-1):a.r.info.name>b.r.info.name?1:-1);
+ const n=$('#name').value,row=(v,t,c)=>`<label style="display:block;padding:7px 2px;border-bottom:1px solid #eee"><input type="checkbox" value="${v}" ${c?'checked':''} style="margin-right:8px">${t}</label>`;
+ $('#ps').innerHTML=row('cur','目前表單'+(n?'（'+n+'）':'（尚未填姓名）'),!!n)+l.map((x,k)=>row(x.i,x.r.info.name+'　'+x.r.info.date,!n&&k==0)).join('');
+ $('#pd').showModal()}
+$('#pr').onclick=openPick;$('#pcx').onclick=()=>$('#pd').close();
+$('#pgo').onclick=()=>{const v=$$('#ps input:checked').map(e=>e.value);if(!v.length)return alert('請至少勾選一位個案');const l=L();$('#pd').close();printPages(v.map(x=>x=='cur'?curHTML():recHTML(l[+x])))};
+$('#pall').onclick=()=>$$('#ps input').forEach(e=>e.checked=true);$('#pnone').onclick=()=>$$('#ps input').forEach(e=>e.checked=false);
 // ---- storage
 const L=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}};
 const W=l=>localStorage.setItem(K,JSON.stringify(l));
@@ -144,15 +172,15 @@ function fill(rec){INFO.forEach(k=>$('#'+k).value=rec.info[k]||'');
    else if(it.t=='note'){$(`[data-s=${s.k}][data-k=${it.id}]`).value=a[it.id]||''}
    else if(it.t=='check'){const sel=(a[it.id]||'').split(';');$$(`[name=${s.k}_${it.id}]`).forEach(e=>e.checked=sel.includes(e.value))}
    else $$(`[name=${s.k}_${it.id}]`).forEach(e=>e.checked=e.value==a[it.id])}});refresh()}
-function clearAll(){$$('input[type=radio],input[type=checkbox]').forEach(e=>e.checked=false);$$('select,input[type=text]').forEach(e=>e.id=='date'||(e.value=''));$$('input[type=date]').forEach(e=>e.id=='date'?e.value=new Date().toISOString().slice(0,10):e.value='');refresh()}
-function list(){const l=L();$('#tb').innerHTML='<tr><th>日期</th><th>姓名</th><th>EAT-10</th><th>OF-5</th><th>OFI-8</th><th>OHAT</th><th>TCI</th><th></th></tr>'+l.map((r,i)=>`<tr><td>${r.info.date}</td><td>${r.info.name}</td><td>${r.sum.eat10??''}</td><td>${r.sum.of5??''}</td><td>${r.sum.ofi8??''}</td><td>${r.sum.ohat??''}</td><td>${r.sum.tci??''}</td><td style="white-space:nowrap"><button class="s d" onclick="ld(${i})">載入</button> <button class="d" onclick="dl(${i})">刪</button></td></tr>`).join('')}
+function clearAll(){$$('input[type=radio],input[type=checkbox]').forEach(e=>e.checked=false);$$('select,input[type=text]').forEach(e=>e.value='');$('#date').value=today();$$('.dt').forEach(e=>e.classList.remove('bad'));refresh()}
+function list(){const l=L();$('#cnt').textContent='（'+l.length+' 筆）';$('#tb').innerHTML='<tr><th>日期</th><th>姓名</th><th>EAT-10</th><th>OF-5</th><th>OFI-8</th><th>OHAT</th><th>TCI</th><th></th></tr>'+l.map((r,i)=>`<tr><td>${r.info.date}</td><td>${r.info.name}</td><td>${r.sum.eat10??''}</td><td>${r.sum.of5??''}</td><td>${r.sum.ofi8??''}</td><td>${r.sum.ohat??''}</td><td>${r.sum.tci??''}</td><td style="white-space:nowrap"><button class="s d" onclick="ld(${i})">載入</button> <button class="s d" onclick="pr1(${i})">印</button> <button class="d" onclick="dl(${i})">刪</button></td></tr>`).join('')}
 function ld(i){fill(L()[i]);tab('sum');scrollTo(0,0)}
 function dl(i){if(!confirm('刪除這筆紀錄？'))return;const l=L();l.splice(i,1);W(l);list();summary()}
-$('#sv').onclick=()=>{const r=snapshot();if(!r.info.name)return alert('請填姓名');
+$('#sv').onclick=()=>{const r=snapshot();if(!r.info.name)return alert('請填姓名');if(nd($('#birth').value)===null||nd($('#date').value)===null||!nd($('#date').value))return alert('日期格式不正確，請重新輸入（例 19500315 或 0390315）');
  const l=L(),i=l.findIndex(x=>x.info.name==r.info.name&&(x.info.pid||'')==(r.info.pid||'')&&x.info.date==r.info.date);
  if(i>=0){if(!confirm('同一個案同一天已有紀錄，要覆蓋嗎？'))return;l[i]=r}else l.push(r);W(l);list();summary();alert('已儲存')};
 $('#nw').onclick=()=>{if(confirm('清空目前表單，開始新個案？'))clearAll()};
-$('#pr').onclick=()=>{tab('sum');print()};
+
 $('#exc').onclick=()=>{const l=L(),ks=SC.map(s=>s.k),det=[...new Set(l.flatMap(r=>ks.flatMap(k=>Object.keys(r.a[k]||{}).map(x=>k+'.'+x))))];
  const h=['姓名','身分證字號','性別','出生日期','評估日期','評估人員','EAT-10','OF-5','OFI-8','OHAT','TCI(0-18)','TCI%',...det];
  const q=v=>'"'+strip(v).replace(/"/g,'""')+'"';
@@ -166,5 +194,5 @@ function dlf(t,n,m){const u=document.createElement('a');u.href=URL.createObjectU
 function tab(k){$$('.sec').forEach(e=>e.classList.toggle('on',e.id=='sec-'+k));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==k));if(k=='sum')summary()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
 document.addEventListener('input',refresh);document.addEventListener('change',refresh);
-tab('eat10');list();refresh();
+const fixTb=()=>document.documentElement.style.setProperty('--tb',$('#tabs').offsetHeight+'px');addEventListener('resize',fixTb);tab('eat10');list();refresh();fixTb();
 </script></body></html>
