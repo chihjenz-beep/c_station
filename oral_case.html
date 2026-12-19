@@ -9,14 +9,14 @@ button{padding:8px 12px;margin:3px 4px 3px 0;font-size:.95rem;border:0;border-ra
 #tabs button i{font-style:normal;font-size:.7rem;margin-left:4px;opacity:.85}
 .sec{display:none}.sec.on{display:block}.res{font-size:.95rem;font-weight:700;color:#a33}.sec .res{position:sticky;top:var(--tb,40px);background:#fff;z-index:4;padding:4px 0;margin-bottom:2px;border-bottom:1px solid #eee}.res br{display:none}#bar{position:sticky;bottom:0;display:flex;gap:6px;padding:6px;z-index:6;margin:6px 0 0;box-shadow:0 -2px 6px #0002}#bar button{flex:1;margin:0}#pv{display:none}dialog{border:0;border-radius:10px;padding:12px;width:min(420px,92vw);box-shadow:0 4px 20px #0005}dialog select{font-size:.95rem}@media print{body.pv>*:not(#pv){display:none!important}body.pv #pv{display:block!important}}details.c summary{cursor:pointer;font-size:.95rem}.sec .hint{margin:2px 0}
 table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left;vertical-align:top}small{color:#666}.hint{background:#fff8e1;border-radius:6px;padding:6px 8px;font-size:.85rem;margin:6px 0}
-.dt.bad{border-color:#a33;background:#fff0f0}.warn{color:#a33;font-weight:700}.ok{color:#2f7d6d;font-weight:700}.na{color:#999}
+.dw{display:flex;gap:4px;position:relative}.dw button{margin:0;padding:4px 9px}#datep{position:absolute;left:0;bottom:0;width:100%;height:0;padding:0;border:0;opacity:0;pointer-events:none}.dt.bad{border-color:#a33;background:#fff0f0}.warn{color:#a33;font-weight:700}.ok{color:#2f7d6d;font-weight:700}.na{color:#999}
 @media print{#tabs,button,#cases,#io,.noprint{display:none!important}.sec{display:none!important}#sec-sum{display:block!important}}
 </style></head><body>
 <h1>口腔・吞嚥個案整合評估</h1>
 <div class="c"><div class="r">
 <label>姓名<input type="text" id="name"></label><label>身分證字號（選填）<input type="text" id="pid"></label>
 <label>性別<select id="sex"><option></option><option>男</option><option>女</option></select></label>
-<label>出生日期<input type="text" id="birth" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 19500315 或 0390315"></label><label>評估日期<input type="text" id="date" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 20261218 或 1151218"></label><label>評估人員（選填）<input type="text" id="who"></label></div>
+<label>出生日期<input type="text" id="birth" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 19500315 或 0390315"></label><label>評估日期<span class="dw"><input type="text" id="date" class="dt" inputmode="numeric" autocomplete="off" placeholder="例 20261218 或 1151218"><button type="button" id="datebtn" title="開啟月曆">📅</button><input type="date" id="datep" tabindex="-1" aria-hidden="true"></span></label><label>評估人員（選填）<input type="text" id="who"></label></div>
 <small id="age"></small> <small style="color:#888">日期可直接打字：19500315（西元）或 0390315（民國）</small></div>
 <div id="tabs"></div><div id="secs"></div>
 <div class="c noprint" id="bar"><button id="sv">儲存本次評估</button><button class="s" id="nw">新個案／清空</button><button class="s" id="pr">列印整合報告</button></div>
@@ -195,4 +195,6 @@ function tab(k){$$('.sec').forEach(e=>e.classList.toggle('on',e.id=='sec-'+k));$
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
 document.addEventListener('input',refresh);document.addEventListener('change',refresh);
 const fixTb=()=>document.documentElement.style.setProperty('--tb',$('#tabs').offsetHeight+'px');addEventListener('resize',fixTb);tab('eat10');list();refresh();fixTb();
+$('#datebtn').onclick=()=>{const p=$('#datep');p.value=nd($('#date').value)||today();try{p.showPicker()}catch(e){p.focus();p.click()}};
+$('#datep').onchange=()=>{if(!$('#datep').value)return;$('#date').value=$('#datep').value;$('#date').classList.remove('bad');refresh()};
 </script></body></html>
