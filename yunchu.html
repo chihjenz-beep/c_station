@@ -130,7 +130,9 @@ ${D.people.length?'<button class="ghost" onclick="clr_()">清空全部名單</bu
 <input type="file" id="f" accept=".xlsx" hidden>`}
 function F(){return `<svg class="ic fl2"><use href="#fl"/></svg><h1>${cur==null?'新增長輩':'修改基本資料'}</h1>
 <label>姓名<input id="n" value="${esc(tmp.n)}"></label>
-<label>生日<input id="b" type="date" value="${esc(tmp.b)}" max="${new Date().toISOString().slice(0,10)}"></label>
+<label>生日<input id="b" type="date" value="${esc(tmp.b)}" max="${new Date().toISOString().slice(0,10)}" onchange="pd(this.value)"></label>
+<label>或直接輸入年月日（民國、西元都可以）<input id="bt" type="text" inputmode="numeric" autocomplete="off" placeholder="例：42/05/12　或　19530512" value="${esc(rocStr(tmp.b))}" oninput="bt(this.value)"></label>
+<div id="bh" style="font-size:13px;opacity:.75;min-height:18px;margin:-4px 0 8px 2px">${tmp.b?bhTxt(tmp.b):''}</div>
 <div class="row">${['男','女'].map(g=>`<button class="opt ${tmp.g==g?'on':''}" onclick="sync();tmp.g='${g}';R()">${g}</button>`).join('')}</div>
 <button class="pri" onclick="go()">${cur==null?'開始評估':'儲存'}</button>
 <button class="ghost" onclick="V=cur==null?'list':'sum';R()">取消</button>`}
@@ -165,6 +167,16 @@ else a[s.id]=ri(3,18)});
 D.people.push({n:pk(sn)+pk(gn)+pk(gn),b:y+'-'+z(ri(1,12))+'-'+z(ri(1,28)),g:pk(['男','女']),a})}
 save();R()}
 function clr_(){if(confirm('清空全部名單？此動作無法復原')){D.people=[];save();R()}}
+function rocStr(iso){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||'');return m?`${+m[1]-1911}/${m[2]}/${m[3]}`:''}
+function bhTxt(iso){return `→ 西元 ${iso.replace(/-/g,'/')}（民國 ${+iso.slice(0,4)-1911} 年）`}
+function parseBd(t){t=String(t).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();if(!t)return null;let y,m,d;const dg=t.replace(/\s/g,'');
+if(/^\d+$/.test(dg)){if(dg.length==8){y=+dg.slice(0,4);m=+dg.slice(4,6);d=+dg.slice(6)}else if(dg.length==7){y=+dg.slice(0,3)+1911;m=+dg.slice(3,5);d=+dg.slice(5)}else if(dg.length==6){y=+dg.slice(0,2)+1911;m=+dg.slice(2,4);d=+dg.slice(4)}else return'bad'}
+else{const p=t.replace(/民國|西元/g,'').split(/\D+/).filter(Boolean);if(p.length!=3)return'bad';[y,m,d]=p.map(Number);if(p[0].length<=3)y+=1911}
+const dt=new Date(y,m-1,d);if(dt.getFullYear()!=y||dt.getMonth()!=m-1||dt.getDate()!=d||y<1850||dt>new Date())return'bad';
+return`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function bt(v){const h=$('#bh'),r=parseBd(v);if(r==='bad'){tmp.b='';$('#b').value='';h.textContent='日期格式不符，例：42/05/12、0420512、19530512';return}
+if(r==null){tmp.b='';$('#b').value='';h.textContent='';return}$('#b').value=r;tmp.b=r;h.textContent=bhTxt(r)}
+function pd(v){tmp.b=v;$('#bt').value=rocStr(v);$('#bh').textContent=v?bhTxt(v):''}
 function sync(){const n=$('#n'),b=$('#b');if(n)tmp.n=n.value.trim();if(b)tmp.b=b.value}
 function add(){cur=null;tmp={n:'',b:'',g:''};V='info';R()}
 function go(){sync();if(!tmp.n||!tmp.b||!tmp.g){alert('請填寫姓名、生日、性別');return}
