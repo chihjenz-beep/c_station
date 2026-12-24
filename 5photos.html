@@ -32,7 +32,7 @@ input[type=range]{width:100%}
 </head>
 <body>
 <main>
-<h1>活動照片加字工具</h1>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px"><h1>活動照片加字工具</h1><div style="font-size:1rem;font-weight:700;color:var(--ac);border:2px solid var(--ac);border-radius:10px;padding:2px 12px">👁 已開啟 <span id="visits" style="font-size:1.5rem">…</span> 次</div></div>
 <p class="hint">上傳 5 張照片、填 5 段文字，自動產生紅字白邊的新照片（原圖解析度，可單張或全部下載）。照片不會上傳到網路，全程在您的瀏覽器內處理。</p>
 
 <div class="top">
@@ -52,7 +52,6 @@ input[type=range]{width:100%}
 </div>
 
 <div class="grid" id="grid"></div>
-<p class="hint" style="text-align:center;margin:10px 0 0">本頁已被開啟 <b id="visits">…</b> 次</p>
 </main>
 
 <script>
@@ -156,13 +155,23 @@ try{
   const o=JSON.parse(localStorage.getItem(KEY)||'null');
   if(o)ids.forEach(id=>{if(id in o)document.getElementById(id).value=o[id]});
 }catch(e){}
+// 開啟時日期一律使用當天（本機時間），其他欄位仍沿用上次記憶
+(function(){
+  const t=new Date(),p=n=>String(n).padStart(2,'0');
+  pDate.value=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
+})();
 ids.forEach(id=>document.getElementById(id).addEventListener('input',saveAll));
 
 // 開啟次數計數器：每次載入（含重新整理）+1
 fetch('https://countapi.mileshilliard.com/api/v1/hit/chihjenz-beep-c-station-5photos-visits')
   .then(r=>r.json())
   .then(d=>{document.getElementById('visits').textContent=Number(d.value).toLocaleString()})
-  .catch(()=>{document.getElementById('visits').textContent='—'});
+  .catch(()=>{
+    fetch('https://countapi.mileshilliard.com/api/v1/get/chihjenz-beep-c-station-5photos-visits')
+      .then(r=>r.json())
+      .then(d=>{document.getElementById('visits').textContent=Number(d.value).toLocaleString()})
+      .catch(()=>{document.getElementById('visits').textContent='連線失敗'});
+  });
 </script>
 </body>
 </html>
