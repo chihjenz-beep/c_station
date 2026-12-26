@@ -35,7 +35,7 @@ select,input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(
 </style></head><body><main>
 <h1><span id="ttl" hidden>115年11月</span>班表查詢 <small style="font-size:13px;font-weight:400;color:var(--acc);margin-left:6px">記得手機下滑更新</small></h1>
 <div class="sub"><span id="sb">2026年11月</span> · 依姓名、日期或地點查詢</div>
-<div class="tabs" id="mt"><button data-m="11">11月</button><button data-m="12">12月</button></div>
+<div class="tabs" id="mt"><button data-m="11">11月</button><button data-m="12">12月</button><button data-m="1">1月</button></div>
 <div class="tabs"><button id="t1" class="on">依姓名</button><button id="t2">依日期</button><button id="t3">依地點</button></div>
 <div id="v1"><div id="pills" class="pills"></div><div id="sites"></div><div id="sum" class="sum"></div><div id="l1" class="mcal"></div></div>
 <div id="v2" hidden><div id="cal" class="cal"></div>
@@ -48,7 +48,7 @@ const H="休假",C="成果",Y="藥局",W="日一二三四五六";
 const N11=["高麗君","翁美慧","蔡雅安","潘淑凰","顏淑萍","曾麗惠","陳韻筑","鍾文鶯","林智仁","黃千千","蕭淑滿","黃筱蘋","李孟娟","蔡芸樺","徐暐達","劉潤琴","張淑貞","蔡尚文","袁子晏","侯妙薇","侯雅琳","黃靚","黃意筑","黃相瑜","黃尹慈","許勺瑄"];
 const S={高麗君:"型厝、新店",翁美慧:"六腳、官和",蔡雅安:"龍港、溪下、雙、函",潘淑凰:"國姓、下寮、西安",顏淑萍:"復興、岑海、圍潭",曾麗惠:"興中里、振寮、北華",陳韻筑:"永安、江山"};
 const SITE={99:"協會",型:"型厝",龍:"龍港",溪:"溪下",圍:"圍潭",9:"北華",17:"國姓",18:"西安",0:"平安",66:"清禾",1:"岑海",2:"岱江",3:"興中",4:"振寮",5:"江山",6:"永安",7:"新岑",8:"復興",10:"水頭",11:"興中村",12:"新店",13:"官和",14:"考試",15:"見龍",16:"下寮"};
-function sn(v,L){if(SITE[v])return SITE[v];if(v.includes("/")){const p=v.split("/"),k=x=>!x||x=="-"||SITE[x]||!/^\d+$/.test(x);if(p.some(Boolean)&&p.every(k)){const m=p.map(x=>x=="-"?"":SITE[x]||x);if(!m.some(Boolean))return "";return L?m.map((x,i)=>x?(i?"下午 ":"上午 ")+x:"").filter(Boolean).join("・"):m.join("/")}}return ""}
+function sn0(v,L){if(SITE[v])return SITE[v];if(v.includes("/")){const p=v.split("/"),k=x=>!x||x=="-"||SITE[x]||!/^\d+$/.test(x);if(p.some(Boolean)&&p.every(k)){const m=p.map(x=>x=="-"?"":SITE[x]||x);if(!m.some(Boolean))return "";return L?m.map((x,i)=>x?(i?"下午 ":"上午 ")+x:"").filter(Boolean).join("・"):m.join("/")}}return ""}
 const NOTE11={3:"志協開會",7:"岑海補課",10:"岑海北華停課",12:"北華補課",18:"音樂課／考試里",25:"音樂課／見龍里"};
 const X={H:H,C:C,Y:Y};
 const raw11={
@@ -93,6 +93,10 @@ function mk11(){const o=mk({},base11,ex11,{蕭淑滿:16});
   o["黃尹慈"].push(w==0||[7,20,21,23,27].includes(d)?H:"66/");
   o["許勺瑄"].push(w==0||d==5?H:(w==3||w==6)?"66/":"66");}
  return o}
+const N1=N12.flatMap(n=>n=="黃靚"?[n,"陳俊志"]:[n]);
+const raw1={"高麗君":"休假,平安,休假,平安,西安,復興,,休假,休假,休假,平安,西安,岑海,平安,平安,平安,休假,平安,平安,,休假,休假,休假,休假,休假,平安,官和,平安,平安,休假,休假","翁美慧":"休假,,休假,平安,,,休假,休假/,,休假,,,新店,休假,,清禾/,休假,清禾/,清禾/,,休假,,,休假,平安,,,休假,,清禾/,休假","蔡雅安":"休假,休假,休假,休假,休假,清禾/水頭,平安,平安/,,休假,休假,休假,清禾/水頭,永安,下寮,平安,休假,休假,休假,國姓,平安,平安,休假,休假,休假,休假,國姓,清禾/,清禾/,平安,休假","潘淑凰":"休假,休假,休假,官和,平安,國姓,平安,休假/平安,平安,休假,平安,平安,國姓,平安,休假,休假,休假,平安,西安,清禾/,平安,,平安,休假,平安,西安,清禾/,平安,休假,休假,休假","顏淑萍":"休假,,休假,休假,,休假,休假,振寮,,休假,休假,江山/,休假,興中,,,休假,休假,,休假,休假,見龍,,休假,休假,,休假,考試,興中村,,休假","曾麗惠":"休假,平安,休假,岱江,,,,,,休假,,/江山,休假,下寮,,,休假,,,,,,,休假,,,,,,平安,休假","陳韻筑":"休假,,休假,新店,平安,新岑,休假,休假,平安,休假,新店,平安,復興,休假,,,休假,新店,平安,振寮,休假,岱江,平安,休假,新店,平安,岱江,休假,江山,,休假","黃意筑":"休假,,休假,平安,藥局,,藥局,平安,,休假,平安,藥局,,藥局,平安,,休假,平安,藥局,,藥局,平安,,休假,休假,藥局,,藥局,平安,,休假","黃相瑜":"休假,清禾/,休假,/清禾,/清禾,,/清禾,清禾,,休假,/清禾,/清禾,,/清禾,/清禾,,休假,/清禾,/清禾,,/清禾,/清禾,,休假,/清禾,/清禾,,/清禾,/清禾,,休假","黃尹慈":"休假,休假,休假,清禾/,清禾/,,清禾/,休假,清禾/,休假,清禾/,清禾/,,清禾/,清禾/,休假,休假,休假,休假,,清禾/,清禾/,清禾/,休假,清禾/,清禾/,,休假,休假,休假,休假","許勺瑄":"休假,清禾/,休假,清禾,清禾,清禾/,清禾,清禾,清禾/,休假,清禾,清禾,清禾/,清禾,清禾,清禾/,休假,清禾,清禾,清禾/,清禾,清禾,清禾/,休假,清禾,清禾,清禾/,清禾,清禾,清禾/,休假"};
+const base1={"鍾文鶯":"江山","林智仁":"協會","黃千千":"岱江","蔡貞慧":"興中","黃筱蘋":"振寮","李孟娟":"永安","蔡芸樺":"新岑","徐暐達":"復興","劉潤琴":"水頭","張淑貞":"興中村","蔡尚文":"新店","袁子晏":"官和","侯妙薇":"考試","侯雅琳":"見龍","黃靚":"下寮","陳俊志":"岑海"};
+const ex1={"鍾文鶯":{"1":"休假","12":"休假"},"林智仁":{"1":"休假","4":"休假","5":"北華","12":"北華","19":"北華","26":"北華","27":"興中"},"黃千千":{"1":"休假"},"蔡貞慧":{"1":"休假","27":"休假"},"黃筱蘋":{"1":"休假"},"李孟娟":{"1":"休假"},"蔡芸樺":{"1":"休假"},"徐暐達":{"1":"休假"},"劉潤琴":{"1":"休假"},"張淑貞":{"1":"休假"},"蔡尚文":{"1":"休假","4":"休假","11":"休假","18":"休假","25":"休假"},"袁子晏":{"1":"休假","4":"休假"},"侯妙薇":{"1":"休假"},"侯雅琳":{"1":"休假"},"黃靚":{"1":"休假","15":"補休"},"陳俊志":{"1":"休假"}};
 const DATA={};
 const isOff=v=>v===H,isLv=v=>/特休|補休|請假/.test(v);
 const cls=v=>isOff(v)?"off":isLv(v)?"lv":"";
@@ -115,7 +119,7 @@ function r2(){const d=cd,q=$("q").value.trim();
  const f=N.filter(n=>n.includes(q)),g={w:[],o:[],l:[],b:[]};
  f.forEach(n=>{const v=D[n][d-1];(isOff(v)?g.o:isLv(v)?g.l:v===""?g.b:g.w).push([n,v])});
  const chips=a=>a.map(x=>`<span class="chip">${x[0]}${x[1]&&!isOff(x[1])?" "+x[1]:""}</span>`).join("");
- $("l2").innerHTML=(g.w.length?`<div class="grid">${g.w.map(x=>`<div class="cell"><span>${x[0]}</span><b>${x[1]}${sn(x[1],1)?" "+sn(x[1],1):""}</b></div>`).join("")}</div>`:"")+[["休假",g.o,"off"],["特休／補休",g.l,"lv"],["未排班",g.b,""]].filter(s=>s[1].length).map(s=>`<div class="grp ${s[2]}"><em>${s[0]} ${s[1].length}</em>${chips(s[1])}</div>`).join("")||`<div class="row">查無結果</div>`;}
+ $("l2").innerHTML=(g.w.length?`<div class="grid">${g.w.map(x=>`<div class="cell"><span>${x[0]}</span><b>${/\d/.test(x[1])?x[1]+(sn(x[1],1)?" "+sn(x[1],1):""):(sn(x[1],1)||x[1])}</b></div>`).join("")}</div>`:"")+[["休假",g.o,"off"],["特休／補休",g.l,"lv"],["未排班",g.b,""]].filter(s=>s[1].length).map(s=>`<div class="grp ${s[2]}"><em>${s[0]} ${s[1].length}</em>${chips(s[1])}</div>`).join("")||`<div class="row">查無結果</div>`;}
 function tab(i){$("v1").hidden=i!=1;$("v2").hidden=i!=2;$("v3").hidden=i!=3;$("t1").className=i==1?"on":"";$("t2").className=i==2?"on":"";$("t3").className=i==3?"on":"";}
 $("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
 $("q").oninput=r2;
@@ -131,11 +135,13 @@ function r3(){const m=IX[cs],ds=Object.keys(m).map(Number).sort((a,b)=>a-b);
  const t=!e?"":e[0].join()==e[1].join()?`<div class="sl"><em>全</em>${e[0].join(" ")}</div>`:(e[0].length?`<div class="sl"><em>上</em>${e[0].join(" ")}</div>`:"")+(e[1].length?`<div class="sl"><em>下</em>${e[1].join(" ")}</div>`:"");
  return `<div class="mc g ${w==0||w==6?"we":""}${e?"":" emp"}"><small>${d}</small>${t}${NOTE[d]?"<i></i>":""}</div>`}).join("")}
 $("spills").onclick=e=>{const s=e.target.dataset.s;if(s){cs=s;rs();r3()}};
-function setMo(m){mo=m;off0=m==11?0:2;dim=m==11?30:31;N=m==11?N11:N12;NOTE=m==11?NOTE11:NOTE12;
- DATA[m]=DATA[m]||(m==11?mk11():mk(raw12,base12,ex12,{}));D=DATA[m];if(!N.includes(cur))cur=N[0];cd=1;buildIX();
- $("ttl").textContent=`115年${m}月`;$("sb").textContent=`2026年${m}月`;[...$("mt").children].forEach(b=>b.className=b.dataset.m==m?"on":"");
+function sn(v,L){const r=sn0(v,L);return r===v?"":r}
+const MI={11:{o:0,n:30,N:N11,T:NOTE11},12:{o:2,n:31,N:N12,T:NOTE12},1:{o:5,n:31,N:N1,T:{}}};
+function setMo(m){const c=MI[m];mo=m;off0=c.o;dim=c.n;N=c.N;NOTE=c.T;
+ DATA[m]=DATA[m]||(m==11?mk11():m==12?mk(raw12,base12,ex12,{}):mk(raw1,base1,ex1,{}));D=DATA[m];if(!N.includes(cur))cur=N[0];cd=1;buildIX();
+ $("ttl").textContent=`115年${m}月`;$("sb").textContent=`${m==1?2027:2026}年${m}月`;[...$("mt").children].forEach(b=>b.className=b.dataset.m==m?"on":"");
  rp();rc();r1();r2();rs();r3()}
 $("mt").onclick=e=>{const m=e.target.dataset.m;if(m)setMo(+m)};
-const nw=new Date(),dm=(nw.getFullYear()>2026||nw.getMonth()>=11)?12:11;setMo(dm);
+const nw=new Date(),dm=nw.getFullYear()>2026?1:(nw.getMonth()>=11?12:11);setMo(dm);
 let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>30000)location.reload()});
 </script></main></body></html>
