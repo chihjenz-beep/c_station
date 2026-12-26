@@ -32,6 +32,7 @@ select,input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(
 .sn{display:block;font-size:11px;font-weight:400;color:var(--mut)}
 #l3 .row{padding:6px 12px;align-items:flex-start}.nm3{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:14px;line-height:1.45}.nm3 .f{grid-column:1/-1}.nm3 em{font-style:normal;color:var(--mut);margin-right:6px}
 .mc.g{min-height:74px}.mc.g .sl{font-size:12px;line-height:1.35;margin-top:1px}.mc.g .sl em{font-style:normal;color:var(--acc);margin-right:3px}.mc.emp{background:transparent;opacity:.55}
+.cal u{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--off)}.mc.bad{opacity:1;background:var(--offbg);border-color:var(--off)}.sl.miss{color:var(--off);font-weight:600}
 </style></head><body><main>
 <h1><span id="ttl" hidden>115年11月</span>班表查詢 <small style="font-size:13px;font-weight:400;color:var(--acc);margin-left:6px">記得手機下滑更新</small></h1>
 <div class="sub"><span id="sb">2026年11月</span> · 依姓名、日期或地點查詢</div>
@@ -104,7 +105,7 @@ const lab=v=>v===""?"—":v;
 const $=id=>document.getElementById(id);
 let cur=N[0],cd=1;
 function rp(){$("pills").innerHTML=N.map(n=>`<button class="pill${n==cur?" on":""}" data-n="${n}">${n}</button>`).join("")}
-function rc(){$("cal").innerHTML=[...W].map(x=>`<div class="h">${x}</div>`).join("")+Array.from({length:dim},(_,i)=>{const d=i+1,w=dow(d);return `${d==1&&w?'<div></div>'.repeat(w):""}<button data-d="${d}" class="${w==0||w==6?"we":""} ${d==cd?"on":""}">${d}${NOTE[d]?"<i></i>":""}</button>`}).join("")}
+function rc(){$("cal").innerHTML=[...W].map(x=>`<div class="h">${x}</div>`).join("")+Array.from({length:dim},(_,i)=>{const d=i+1,w=dow(d);return `${d==1&&w?'<div></div>'.repeat(w):""}<button data-d="${d}" class="${w==0||w==6?"we":""} ${d==cd?"on":""}">${d}${NOTE[d]?"<i></i>":""}${gapsOf(d).length?"<u></u>":""}</button>`}).join("")}
 $("pills").onclick=e=>{const n=e.target.dataset.n;if(n){cur=n;rp();r1()}};
 $("cal").onclick=e=>{const d=e.target.closest("button");if(d){cd=+d.dataset.d;rc();r2()}};
 
@@ -115,7 +116,7 @@ function r1(){const n=cur,a=D[n];
  $("l1").innerHTML=[...W].map(x=>`<div class="h">${x}</div>`).join("")+'<div></div>'.repeat(dow(1))+a.map((v,i)=>{const d=i+1,w=dow(d);
  return `<div class="mc ${cls(v)} ${w==0||w==6?"we":""}"><small>${d}</small><b>${lab(v)}${sn(v)?`<span class="sn">${sn(v)}</span>`:""}</b>${NOTE[d]?"<i></i>":""}</div>`}).join("")+`<div class="mnote">● ${Object.entries(NOTE).map(([d,t])=>`${mo}/${d} ${t}`).join("　")}</div>`;}
 function r2(){const d=cd,q=$("q").value.trim();
- $("dn").innerHTML=`<div class="sum">${mo}/${d}（週${W[dow(d)]}）</div>`+(NOTE[d]?`<div class="info">備註：${NOTE[d]}</div>`:"");
+ $("dn").innerHTML=`<div class="sum">${mo}/${d}（週${W[dow(d)]}）</div>`+(NOTE[d]?`<div class="info">備註：${NOTE[d]}</div>`:"")+gw(d);
  const f=N.filter(n=>n.includes(q)),g={w:[],o:[],l:[],b:[]};
  f.forEach(n=>{const v=D[n][d-1];(isOff(v)?g.o:isLv(v)?g.l:v===""?g.b:g.w).push([n,v])});
  const chips=a=>a.map(x=>`<span class="chip">${x[0]}${x[1]&&!isOff(x[1])?" "+x[1]:""}</span>`).join("");
@@ -130,12 +131,18 @@ N.forEach(n=>D[n].forEach((v,i)=>{const p=v.includes("/")?v.split("/"):[v,v];[0,
 ST=Object.keys(IX).sort((a,b)=>{const O=["平安","岱海".replace("岱","岑"),"岱江","興中","振寮","江山","永安","新岑","復興","北華","水頭","興中村","新店","官和","考試","見龍","下寮","國姓","西安","清禾","協會","型厝","龍港","溪下","雙","圍潭"],i=x=>{const k=O.indexOf(x);return k<0?99:k};return i(a)-i(b)});if(!ST.includes(cs))cs=ST[0];}
 function rs(){$("spills").innerHTML=ST.map(s=>`<button class="pill${s==cs?" on":""}" data-s="${s}">${Object.keys(SITE).find(k=>SITE[k]==s&&/^\d+$/.test(k))??""} ${s}</button>`).join("")}
 function r3(){const m=IX[cs],ds=Object.keys(m).map(Number).sort((a,b)=>a-b);
- $("sum3").textContent=`${cs}：本月 ${ds.length} 天有排班`;
+ const nb=Array.from({length:dim},(_,i)=>i+1).filter(d=>gapsOf(d).some(x=>x[0]==cs)).length;$("sum3").textContent=`${cs}：本月 ${ds.length} 天有排班`+(nb?`，缺人 ${nb} 天`:"");
  $("l3").innerHTML=[...W].map(x=>`<div class="h">${x}</div>`).join("")+'<div></div>'.repeat(dow(1))+Array.from({length:dim},(_,i)=>{const d=i+1,w=dow(d),e=m[d];
  const t=!e?"":e[0].join()==e[1].join()?`<div class="sl"><em>全</em>${e[0].join(" ")}</div>`:(e[0].length?`<div class="sl"><em>上</em>${e[0].join(" ")}</div>`:"")+(e[1].length?`<div class="sl"><em>下</em>${e[1].join(" ")}</div>`:"");
- return `<div class="mc g ${w==0||w==6?"we":""}${e?"":" emp"}"><small>${d}</small>${t}${NOTE[d]?"<i></i>":""}</div>`}).join("")}
+ const g=gapsOf(d).find(x=>x[0]==cs);
+ return `<div class="mc g ${w==0||w==6?"we":""}${e?"":" emp"}${g?" bad":""}"><small>${d}</small>${t}${g?`<div class="sl miss">缺人 ${SS(g[1])}</div>`:""}${NOTE[d]?"<i></i>":""}</div>`}).join("")}
 $("spills").onclick=e=>{const s=e.target.dataset.s;if(s){cs=s;rs();r3()}};
 function sn(v,L){const r=sn0(v,L);return r===v?"":r}
+const RL={};[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16].forEach(k=>RL[SITE[k]]=[1,2,3,4,5]);RL[SITE[0]]=[1,2,4,5];RL[SITE[9]]=[2];RL[SITE[18]]=[2];RL[SITE[17]]=[3];
+const SS=m=>m.length==2?"全天":m[0]?"下午":"上午";
+function gapsOf(d){const w=dow(d);if(w<1||w>5||!ST.some(s=>IX[s]&&IX[s][d]))return[];const t=NOTE[d]||"",o=[];
+ for(const s in RL){if(!RL[s].includes(w)||(t.includes("停課")&&t.includes(s)))continue;const e=IX[s]&&IX[s][d];const m=[0,1].filter(k=>!(e&&e[k].length));if(m.length)o.push([s,m])}return o}
+function gw(d){const g=gapsOf(d);return g.length?`<div class="info" style="background:var(--offbg);color:var(--off)">⚠ 缺人：${g.map(x=>x[0]+" "+SS(x[1])).join("、")}</div>`:""}
 const MI={11:{o:0,n:30,N:N11,T:NOTE11},12:{o:2,n:31,N:N12,T:NOTE12},1:{o:5,n:31,N:N1,T:{}}};
 function setMo(m){const c=MI[m];mo=m;off0=c.o;dim=c.n;N=c.N;NOTE=c.T;
  DATA[m]=DATA[m]||(m==11?mk11():m==12?mk(raw12,base12,ex12,{}):mk(raw1,base1,ex1,{}));D=DATA[m];if(!N.includes(cur))cur=N[0];cd=1;buildIX();
