@@ -33,15 +33,18 @@ select,input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(
 #l3 .row{padding:6px 12px;align-items:flex-start}.nm3{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:14px;line-height:1.45}.nm3 .f{grid-column:1/-1}.nm3 em{font-style:normal;color:var(--mut);margin-right:6px}
 .mc.g{min-height:74px}.mc.g .sl{font-size:12px;line-height:1.35;margin-top:1px}.mc.g .sl em{font-style:normal;color:var(--acc);margin-right:3px}.mc.emp{background:transparent;opacity:.55}
 .cal u{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--off)}.mc.bad{opacity:1;background:var(--offbg);border-color:var(--off)}.sl.miss{color:var(--off);font-weight:600}
+.mx{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:var(--card)}.mx table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:clamp(12px,.95vw,17px)}.mx th,.mx td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;min-width:0;text-align:center;vertical-align:middle}.mx thead th{position:sticky;top:0;background:var(--card);z-index:2;white-space:nowrap}.mx th:first-child,.mx td:first-child{position:sticky;left:0;background:var(--card);z-index:1;width:58px;min-width:58px;white-space:nowrap;font-weight:600}.mx thead th:first-child{z-index:3}.mx tr.we td{background:var(--offbg)}.mx tr.we td:first-child{color:var(--off)}.pl{display:block;border-radius:6px;padding:clamp(4px,.55vw,9px) 2px;color:#222;line-height:1.2}.pl.h{padding:clamp(1px,.2vw,3px) 2px;font-size:.88em;min-height:1.3em}.pl.e{background:transparent!important}.st{display:flex;flex-direction:column;gap:1px}.lg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lg span{padding:2px 8px;border-radius:6px;color:#222;font-size:12px}.lg span.n{background:var(--card);border:1px solid var(--line);color:var(--fg)}
+body.wide main{max-width:none;padding:8px 10px}body.wide .mx{max-height:calc(100vh - 200px)}
 </style></head><body><main>
 <h1><span id="ttl" hidden>115年11月</span>班表查詢 <small style="font-size:13px;font-weight:400;color:var(--acc);margin-left:6px">記得手機下滑更新</small></h1>
 <div class="sub"><span id="sb">2026年11月</span> · 依姓名、日期或地點查詢</div>
 <div class="tabs" id="mt"><button data-m="11">11月</button><button data-m="12">12月</button><button data-m="1">1月</button></div>
-<div class="tabs"><button id="t1" class="on">依姓名</button><button id="t2">依日期</button><button id="t3">依地點</button></div>
+<div class="tabs"><button id="t1" class="on">依姓名</button><button id="t2">依日期</button><button id="t3">依地點</button><button id="t4">全體班表</button></div>
 <div id="v1"><div id="pills" class="pills"></div><div id="sites"></div><div id="sum" class="sum"></div><div id="l1" class="mcal"></div></div>
 <div id="v2" hidden><div id="cal" class="cal"></div>
 <input id="q" placeholder="搜尋姓名…"><div id="dn"></div><div id="l2"></div></div>
 <div id="v3" hidden><div id="spills" class="pills"></div><div id="sum3" class="sum"></div><div id="l3" class="mcal"></div></div>
+<div id="v4" hidden><div id="lg" class="lg"></div><div id="nc" class="lg"></div><div id="mx" class="mx"></div></div>
 <div class="info" style="margin-top:12px"><b>說明</b>：休假＝休息；成果＝成果日；特休／補休＝請假；藥局＝藥局班；單一數字是據點編號：1 岑海、2 岱江、3 興中、4 振寮、5 江山、6 永安、7 新岑、8 復興、10 水頭、11 興中村、12 新店、13 官和、14 考試、15 見龍、16 下寮、17 國姓、18 西安、9 北華、0 平安、66 清禾、99 協會。斜線「/」前為上午、後為下午，「-」或空白表示該時段沒排班。縮寫：型＝型厝、龍＝龍港、溪＝溪下、圍＝圍潭。</div>
 <div class="warn">資料由班表圖片轉錄，少數手寫碼可能有誤，請以原表為準。</div>
 <script>
@@ -121,8 +124,8 @@ function r2(){const d=cd,q=$("q").value.trim();
  f.forEach(n=>{const v=D[n][d-1];(isOff(v)?g.o:isLv(v)?g.l:v===""?g.b:g.w).push([n,v])});
  const chips=a=>a.map(x=>`<span class="chip">${x[0]}${x[1]&&!isOff(x[1])?" "+x[1]:""}</span>`).join("");
  $("l2").innerHTML=(g.w.length?`<div class="grid">${g.w.map(x=>`<div class="cell"><span>${x[0]}</span><b>${/\d/.test(x[1])?x[1]+(sn(x[1],1)?" "+sn(x[1],1):""):(sn(x[1],1)||x[1])}</b></div>`).join("")}</div>`:"")+[["休假",g.o,"off"],["特休／補休",g.l,"lv"],["未排班",g.b,""]].filter(s=>s[1].length).map(s=>`<div class="grp ${s[2]}"><em>${s[0]} ${s[1].length}</em>${chips(s[1])}</div>`).join("")||`<div class="row">查無結果</div>`;}
-function tab(i){$("v1").hidden=i!=1;$("v2").hidden=i!=2;$("v3").hidden=i!=3;$("t1").className=i==1?"on":"";$("t2").className=i==2?"on":"";$("t3").className=i==3?"on":"";}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+function tab(i){$("v1").hidden=i!=1;$("v2").hidden=i!=2;$("v3").hidden=i!=3;$("v4").hidden=i!=4;document.body.classList.toggle("wide",i==4);$("t1").className=i==1?"on":"";$("t2").className=i==2?"on":"";$("t3").className=i==3?"on":"";$("t4").className=i==4?"on":"";}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);$("t4").onclick=()=>tab(4);
 $("q").oninput=r2;
 const NS=["休","休假","成果","特休","補休","藥局","藥","開會","請假"];
 const so=x=>!x||x=="-"||NS.includes(x)?null:(SITE[x]||x);
@@ -143,11 +146,19 @@ const SS=m=>m.length==2?"全天":m[0]?"下午":"上午";
 function gapsOf(d){const w=dow(d);if(w<1||w>5||!ST.some(s=>IX[s]&&IX[s][d]))return[];const t=NOTE[d]||"",o=[];
  for(const s in RL){if(!RL[s].includes(w)||(t.includes("停課")&&t.includes(s)))continue;const e=IX[s]&&IX[s][d];const m=[0,1].filter(k=>!(e&&e[k].length));if(m.length)o.push([s,m])}return o}
 function gw(d){const g=gapsOf(d);return g.length?`<div class="info" style="background:var(--offbg);color:var(--off)">⚠ 缺人：${g.map(x=>x[0]+" "+SS(x[1])).join("、")}</div>`:""}
+const PAL={};["#f6d5cc","#eef3c8","#d4f0d4","#cdf2e0","#cfe0f5","#d9d0f2","#f0d0f0","#f5d0d8","#f3e0c4","#e0f0c8","#c8f0d0","#c8f0ec","#d0d8f5","#e0d0f0","#f0d0ec","#f5d0d0","#f5eec8","#d8f0c8","#cdeedd","#d5d5f5","#f3d0d4"].forEach((c,i)=>PAL[SITE[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,66,99][i]]]=c);
+const nmx=x=>x=="-"?"":(SITE[x]||x);
+const pc=n=>PAL[n]||(n==H?"#eceef2":/特休|補休|請假/.test(n)?"#fde3b0":n==Y?"#c8ece8":n==C?"#e5d8f5":"#e8e4d8");
+const pl=(n,h)=>n?`<span class="pl${h?" h":""}" style="background:${pc(n)}">${n}</span>`:'<span class="pl h e"></span>';
+function mcell(v){if(v==="")return"";if(!v.includes("/"))return pl(nmx(v));const p=v.split("/").map(nmx);if(p[0]&&p[0]==p[1])return pl(p[0]);if(!p[0]&&!p[1])return"";return `<div class="st">${pl(p[0],1)}${pl(p[1],1)}</div>`}
+function rm(){$("lg").innerHTML=Object.keys(PAL).map(k=>`<span style="background:${PAL[k]}">${k}</span>`).join("")+[[H,"#eceef2"],[C,"#e5d8f5"],[Y,"#c8ece8"],["特休／補休／請假","#fde3b0"]].map(x=>`<span style="background:${x[1]}">${x[0]}</span>`).join("");
+ $("nc").innerHTML=Object.keys(NOTE).map(d=>`<span class="n">${mo}/${d}　${NOTE[d]}</span>`).join("");
+ $("mx").innerHTML=`<table style="min-width:${N.length*54+58}px"><thead><tr><th>日期</th>${N.map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>${Array.from({length:dim},(_,i)=>{const d=i+1,w=dow(d);return `<tr class="${w==0||w==6?"we":""}"><td>${d} ${W[w]}</td>${N.map(n=>`<td>${mcell(D[n][i])}</td>`).join("")}</tr>`}).join("")}</tbody></table>`}
 const MI={11:{o:0,n:30,N:N11,T:NOTE11},12:{o:2,n:31,N:N12,T:NOTE12},1:{o:5,n:31,N:N1,T:{}}};
 function setMo(m){const c=MI[m];mo=m;off0=c.o;dim=c.n;N=c.N;NOTE=c.T;
  DATA[m]=DATA[m]||(m==11?mk11():m==12?mk(raw12,base12,ex12,{}):mk(raw1,base1,ex1,{}));D=DATA[m];if(!N.includes(cur))cur=N[0];cd=1;buildIX();
  $("ttl").textContent=`115年${m}月`;$("sb").textContent=`${m==1?2027:2026}年${m}月`;[...$("mt").children].forEach(b=>b.className=b.dataset.m==m?"on":"");
- rp();rc();r1();r2();rs();r3()}
+ rp();rc();r1();r2();rs();r3();rm()}
 $("mt").onclick=e=>{const m=e.target.dataset.m;if(m)setMo(+m)};
 const nw=new Date(),dm=nw.getFullYear()>2026?1:(nw.getMonth()>=11?12:11);setMo(dm);
 let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>30000)location.reload()});
