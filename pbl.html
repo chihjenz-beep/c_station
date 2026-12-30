@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>班表編排</title>
 <style>
-:root{--bg:#eee9e0;--paper:#fcfaf6;--fg:#2a2724;--mut:#857c70;--line:#dad2c4;--acc:#34503f;--gold:#b08d57;--red:#a3423b;--wk:#f5ebe6;--head:#f2ede3;--off:#ecedf1;--offt:#a0a6b0;--serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif}
+:root{--bg:#f4f3ef;--paper:#fff;--fg:#1f2430;--mut:#7a808c;--line:#e4e6ea;--acc:#2f6f5e;--red:#d6483f;--wk:#fdf0ee;--head:#fff;--off:#ecedf1;--offt:#a0a6b0}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -11,6 +11,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:100%;padding:10px 12px 12px;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column}
 .app>*{flex:none}
 .app>.scroller{flex:1 1 auto;min-height:0}
+#gate{display:none;position:fixed;inset:0;z-index:999;background:#f4f5f7;align-items:center;justify-content:center;padding:16px}
+body.locked #gate{display:flex}body.locked .app{display:none}
+.gbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 22px;width:min(340px,100%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+#gate input[type=text],#gate input[type=password]{display:block;width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:9px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+#gMsg{margin-top:10px;font-size:13px;line-height:1.6}#gMsg.err{color:var(--red)}
 .lo{text-align:right;font-size:11px;color:var(--mut);padding-top:4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
@@ -31,6 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .scroller{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .paper{padding:10px 8px 8px;background:#fff;width:100%}
 h1.ttl{margin:0 0 10px;font-size:26px;letter-spacing:.5px}
+.paper h1.ttl,.paper .legend,.paper .notes{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:7px 8px;margin-bottom:9px}
 .lg{padding:3px 11px;border-radius:9px;font-size:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .notes{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;align-items:center}
@@ -45,6 +51,7 @@ td.dt{font-weight:700;font-size:14px;text-align:left!important;padding:0 5px!imp
 td.dt.we{color:var(--red)}
 tr.we td{background:var(--wk)}tr.we td.dt{background:var(--wk)}
 table.t td.dt,table.t thead th{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.mn{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 12px}
 table.t th i.xdel{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
 table.t th i.xdel:hover{color:var(--red)}
 table.t th i.xedit{position:absolute;top:1px;left:3px;font-size:9px;font-style:normal;color:#b8bcc4;cursor:pointer;line-height:1;padding:1px}
@@ -63,7 +70,7 @@ td.c .h.f{top:3px;bottom:3px;height:auto}
 .chip.ev{font-weight:700}
 td.c .hit{position:absolute;left:0;right:0;z-index:2}td.c .hit.am{top:0;height:50%}td.c .hit.pm{bottom:0;height:50%}
 td.c.bad{box-shadow:inset 0 0 0 2px var(--red)}
-td.c.flash{animation:fl 1.2s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px #f5a623}}
+td.c.flash,td.dt.flash{animation:fl 1.2s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px #f5a623}}
 .foot{margin-top:9px;color:var(--mut);font-size:13px}
 .msg{font-size:12px;color:var(--mut);min-height:18px;margin:2px 0 6px}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:720px;width:94vw}
@@ -76,26 +83,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .row input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px}
 textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
 
-/* ---------- 魔羯風：大地色、沉穩、細緻 ---------- */
-h1.ttl,.mnav{font-family:var(--serif);letter-spacing:3px}
-h1.ttl{display:inline-block;padding-bottom:7px;border-bottom:2px solid var(--gold);font-weight:700}
-.btn{background:var(--paper);border-radius:6px}.btn:hover{background:#f0e9dc}
-.btn.on,.dh .btn.on{background:var(--acc);border-color:var(--acc)}
-.pill{border-radius:6px}.pill.sel{border-color:var(--fg);box-shadow:0 0 0 2px var(--gold)}
-.lg,.note{border-radius:6px}.note{background:var(--paper);border-color:var(--line)}
-.rb{background:var(--paper);border-radius:6px}.rb.bad{background:#f8ece8}.rb .it{background:var(--paper);border-radius:5px}
-.scroller{border-radius:6px;border-color:#cfc6b6}.paper{background:var(--paper)}
-table.t{border-radius:6px;border-color:#cfc6b6}
-table.t thead th{background:var(--head);border-bottom:2px solid var(--acc)}
-table.t thead th:first-child,table.t td.dt{background:var(--paper)}
-td.dt.we{color:var(--red)}tr.we td.dt{background:var(--wk)}
-.chip{border-radius:5px}.h:not(.f) .chip{border-radius:4px}
-td.c.flash{animation:fl 1.2s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px var(--gold)}}
-td.c.bad{box-shadow:inset 0 0 0 2px var(--red)}
-dialog{border-radius:8px;background:var(--paper)}.dh{background:var(--head)}
-.lo{color:var(--mut);letter-spacing:.5px}
 #printImg{display:none}
 @media print{
+ .paper h1.ttl{display:block}.paper .legend,.paper .notes{display:flex}
  @page{size:A4 landscape;margin:6mm}
  body.pimg>*:not(#printImg){display:none!important}
  body.pimg #printImg{display:block;margin:0 auto;max-width:100%;max-height:196mm;width:auto;height:auto;object-fit:contain}
@@ -106,14 +96,19 @@ dialog{border-radius:8px;background:var(--paper)}.dh{background:var(--head)}
  td.c.bad{box-shadow:none}.note i{display:none}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-</style></head><body><div class="app">
+</style></head><body class="locked">
+<div id="gate"><div class="gbox"><div style="font-size:21px;font-weight:700">班表編排</div><div style="margin:2px 0 16px;color:var(--mut);font-size:13px">主管登入</div>
+<form id="gForm"><input id="gUser" type="text" placeholder="帳號" autocomplete="username" autocapitalize="none" spellcheck="false"><input id="gPass" type="password" placeholder="密碼" autocomplete="current-password">
+<label class="sm" style="display:block;margin:2px 0 10px"><input type="checkbox" id="gShow"> 顯示密碼</label><button class="btn on" id="gGo" type="submit" style="width:100%;padding:9px">登入</button></form>
+<div id="gMsg"></div></div></div>
+<div class="app">
 <div class="bar noprint">
- <div class="mnav"><button class="btn sm" id="prev">‹</button><span id="mlabel"></span><button class="btn sm" id="next">›</button><button class="btn sm" id="today">今天</button></div>
- <button class="btn" id="undo" title="Ctrl+Z">↩ 復原</button><button class="btn" id="redo" title="Ctrl+Y">↪ 重做</button><button class="btn" id="bCopy">📋 複製月份</button><button class="btn" id="bAddT">＋ 新增老師</button><button class="btn" id="bEmpty">🔔 空班提醒</button><button class="btn" id="bClrM" style="color:var(--red)">🗑 清除本月</button>
+  <div class="mnav"><button class="btn sm" id="prev">‹</button><span id="mlabel"></span><button class="btn sm" id="next">›</button><button class="btn sm" id="today">今天</button></div>
+ <button class="btn" id="undo" title="Ctrl+Z">↩ 復原</button><button class="btn" id="redo" title="Ctrl+Y">↪ 重做</button><button class="btn" id="bCopy">📋 複製月份</button><button class="btn" id="bAddT">＋ 新增老師</button><button class="btn" id="bEmpty">🔔 空班提醒</button><button class="btn" id="bNote">📝 備註</button><button class="btn" id="bClrM" style="color:var(--red)">🗑 清除本月</button>
  <span style="flex:1"></span>
  <button class="btn" id="bPng">🖼 匯出圖片</button><button class="btn" id="bPrint">🖨 列印 A4</button>
  <button class="btn" id="bXlsx">⬇ 匯出 Excel</button><button class="btn" id="bXin">⬆ 匯入 Excel</button>
- <button class="btn" id="bRule">📐 規則檔</button><button class="btn" id="bSet">⚙ 設定</button>
+ <button class="btn" id="bRule">📐 規則檔</button><button class="btn" id="bSet">⚙ 設定</button><span id="cloudSt" class="lbl" style="font-size:12px"></span><button class="btn" id="bOut" title="登出">🔒 登出<span id="who"></span></button>
 </div>
 <div class="brush noprint">
  <div class="pills" id="pal"></div>
@@ -129,20 +124,29 @@ dialog{border-radius:8px;background:var(--paper)}.dh{background:var(--head)}
 </div>
 <input type="file" id="fx" accept=".xlsx,.xls" hidden><input type="file" id="fr" accept=".json,application/json" hidden>
 <dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="db"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="dclose">完成</button></div></dialog>
+<dialog id="dlgMn"><div class="dh"><b id="mnT">老師選單</b></div><div class="db" id="mnBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="mnX">取消</button></div></dialog>
+<dialog id="dlgMu"><div class="dh"><b>選擇老師（可多選）</b></div><div class="db" id="muBody"></div><div class="dh" style="justify-content:space-between;border-top:1px solid var(--line);border-bottom:0"><span style="display:flex;gap:6px"><button class="btn" id="muAll">全選</button><button class="btn" id="muNone">全不選</button></span><span style="display:flex;gap:6px"><button class="btn" id="muX">關閉</button><button class="btn" id="muClr" style="color:var(--red)">清除所選班表</button><button class="btn" id="muDo" style="color:var(--red)">從名單刪除</button></span></div></dialog>
+<dialog id="dlgNt"><div class="dh"><b>📝 備註（只會出現在匯出圖片與列印）</b></div><div class="db" id="ntBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="ntClose">關閉</button></div></dialog>
 <dialog id="dlgEm"><div class="dh"><b>🔔 空班提醒</b></div><div class="db" id="emBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="emClose">關閉</button></div></dialog>
 <dialog id="dlgSt"><div class="dh"><b>✏️ 編輯欄位</b></div><div class="db" id="stBody"></div><div class="dh" style="justify-content:space-between;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="stDel" style="color:var(--red)">刪除這位</button><span style="display:flex;gap:6px"><button class="btn" id="stCancel">取消</button><button class="btn on" id="stOk">儲存</button></span></div></dialog>
 <dialog id="dlgCp"><div class="dh"><b>📋 複製月份</b></div><div class="db" id="cpBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="cpCancel">取消</button><button class="btn on" id="cpGo">複製</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const INIT={"v": 1, "sites": [{"name": "平安", "color": "#f6d8cb", "clinic": true, "event": false}, {"name": "岑海", "color": "#eef2c9", "clinic": false, "event": false}, {"name": "岱江", "color": "#d3f1cf", "clinic": false, "event": false}, {"name": "興中", "color": "#cff3e4", "clinic": false, "event": false}, {"name": "振寮", "color": "#cde0f3", "clinic": false, "event": false}, {"name": "江山", "color": "#d9ccf6", "clinic": false, "event": false}, {"name": "永安", "color": "#f3cdf1", "clinic": false, "event": false}, {"name": "新岑", "color": "#f5ced6", "clinic": false, "event": false}, {"name": "復興", "color": "#f6e4cc", "clinic": false, "event": false}, {"name": "北華", "color": "#dfeec6", "clinic": false, "event": false}, {"name": "水頭", "color": "#cdeed6", "clinic": false, "event": false}, {"name": "興中村", "color": "#cdf1ef", "clinic": false, "event": false}, {"name": "新店", "color": "#cfd9f5", "clinic": false, "event": false}, {"name": "官和", "color": "#e0cff3", "clinic": false, "event": false}, {"name": "考試", "color": "#f5cfe8", "clinic": false, "event": false}, {"name": "見龍", "color": "#f4d0cf", "clinic": false, "event": false}, {"name": "下寮", "color": "#f6f0cb", "clinic": false, "event": false}, {"name": "國姓", "color": "#dbf0c4", "clinic": false, "event": false}, {"name": "西安", "color": "#cff1dc", "clinic": false, "event": false}, {"name": "清禾", "color": "#d0d0f4", "clinic": true, "event": false}, {"name": "協會", "color": "#f4c9d3", "clinic": false, "event": false}, {"name": "成果", "color": "#dccdf4", "clinic": false, "event": true}, {"name": "藥局", "color": "#c6efe6", "clinic": true, "event": false}, {"name": "型厝", "color": "", "clinic": false, "event": false}, {"name": "龍港", "color": "", "clinic": false, "event": false}, {"name": "溪下", "color": "", "clinic": false, "event": false}, {"name": "雙", "color": "", "clinic": false, "event": false}, {"name": "圍潭", "color": "", "clinic": false, "event": false}, {"name": "開會", "color": "#f7cfe6", "clinic": false, "event": true}], "footer": "診所：【早】08:00–12:00、【午】14:00–18:00　|　據點：【早】08:00–12:00、【午】12:30–16:30", "months": {"2026-12": {"staff": ["高麗君", "翁美慧", "蔡雅安", "潘淑凰", "顏淑萍", "曾麗惠", "陳韻筑", "鍾文鶯", "林智仁", "黃千千", "蔡貞慧", "黃筱蘋", "李孟娟", "蔡芸樺", "徐暐達", "劉潤琴", "張淑貞", "蔡尚文", "袁子晏", "侯妙薇", "侯雅琳", "黃靚", "黃意筑", "黃相瑜", "黃尹慈", "許勻瑄"], "cells": {"高麗君": {"1": ["平安", "平安"], "2": ["型厝", "新店"], "3": ["休假", "休假"], "4": ["下寮", "下寮"], "5": ["平安", "平安"], "6": ["休假", "休假"], "7": ["下寮", "下寮"], "8": ["平安", "-"], "9": ["型厝", "新店"], "10": ["平安", "-"], "11": ["休假", "休假"], "12": ["平安", "平安"], "13": ["休假", "休假"], "15": ["平安", "平安"], "16": ["型厝", "新店"], "18": ["復興", "復興"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["-", "新店"], "22": ["休假", "休假"], "23": ["休假", "休假"], "24": ["休假", "休假"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "29": ["平安", "平安"], "31": ["休假", "休假"], "14": ["-", ""], "17": ["", "-"]}, "翁美慧": {"1": ["平安", "平安"], "2": ["", "官和"], "3": ["休假", "休假"], "4": ["平安", "平安"], "6": ["休假", "休假"], "7": ["平安", "平安"], "8": ["平安", "平安"], "9": ["見龍", "見龍"], "10": ["休假", "清禾"], "11": ["平安", ""], "12": ["清禾", ""], "13": ["休假", "休假"], "17": ["休假", "休假"], "18": ["平安", ""], "19": ["清禾", ""], "20": ["休假", "休假"], "21": ["清禾", ""], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["清禾", ""], "29": ["特休", "特休"], "30": ["特休", "特休"], "31": ["特休", "特休"], "22": ["-", ""]}, "蔡雅安": {"1": ["休假", "休假"], "2": ["龍港", "溪下"], "3": ["平安", "平安"], "4": ["雙", ""], "5": ["平安", "平安"], "6": ["休假", "休假"], "7": ["休假", "休假"], "8": ["休假", "休假"], "9": ["龍港", "溪下"], "10": ["下寮", "下寮"], "11": ["雙", "平安"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["見龍", "見龍"], "16": ["龍港", "溪下"], "17": ["平安", "平安"], "18": ["雙", "平安"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["休假", "休假"], "23": ["溪下", ""], "24": ["雙", "平安"], "25": ["休假", "休假"], "26": ["平安", "平安"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["休假", "休假"], "30": ["雙", ""], "31": ["清禾", "-"]}, "潘淑凰": {"1": ["西安", "西安"], "2": ["國姓", "國姓"], "3": ["平安", "平安"], "4": ["-", "下寮"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["休假", "休假"], "8": ["西安", "西安"], "9": ["國姓", "國姓"], "10": ["平安", "平安"], "11": ["-", "下寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["平安", "平安"], "15": ["西安", "西安"], "16": ["國姓", "國姓"], "17": ["平安", "平安"], "18": ["-", "下寮"], "19": ["平安", "平安"], "20": ["休假", "休假"], "21": ["平安", "平安"], "22": ["平安", "平安"], "23": ["國姓", "國姓"], "24": ["平安", "平安"], "25": ["休假", "休假"], "26": ["平安", "平安"], "27": ["休假", "休假"], "28": ["平安", "平安"], "29": ["平安", "平安"], "30": ["國姓", "國姓"], "31": ["平安", "平安"]}, "顏淑萍": {"1": ["復興", "岑海"], "2": ["圍潭", "江山"], "4": ["休假", "休假"], "5": ["休假", "休假"], "6": ["見龍", "見龍"], "7": ["休假", "休假"], "8": ["復興", "-"], "9": ["-", "圍潭"], "10": ["岑海", "-"], "11": ["休假", "休假"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["休假", "休假"], "16": ["復興", "見龍"], "17": ["休假", "休假"], "18": ["休假", "休假"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["西安", "西安"], "23": ["復興", ""], "24": ["休假", "休假"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["西安", "西安"]}, "曾麗惠": {"1": ["北華", "北華"], "2": ["興中", "興中"], "3": ["興中", "興中"], "4": ["振寮", "振寮"], "6": ["休假", "休假"], "7": ["岱江", "岱江"], "8": ["北華", "北華"], "9": ["興中", "-"], "10": ["振寮", "振寮"], "11": ["復興", "復興"], "12": ["平安", "平安"], "13": ["休假", "休假"], "14": ["水頭", "水頭"], "15": ["北華", "北華"], "16": ["協會", "協會"], "17": ["協會", "協會"], "18": ["協會", "協會"], "20": ["休假", "休假"], "21": ["協會", "協會"], "22": ["北華", "北華"], "23": ["協會", "協會"], "24": ["新店", "新店"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["協會", "協會"], "29": ["北華", "北華"], "30": ["協會", "協會"], "31": ["平安", "平安"]}, "陳韻筑": {"1": ["永安", "永安"], "2": ["江山", ""], "3": ["休假", "休假"], "4": ["休假", "休假"], "6": ["休假", "休假"], "7": ["興中", "興中"], "8": ["永安", "平安"], "9": ["江山", "江山"], "10": ["休假", "休假"], "11": ["江山", ""], "13": ["休假", "休假"], "14": ["考試", "考試"], "15": ["平安", "平安"], "16": ["見龍", "-"], "17": ["休假", "休假"], "18": ["官和", "官和"], "19": ["平安", "平安"], "20": ["休假", "休假"], "21": ["考試", "考試"], "22": ["平安", "平安"], "24": ["休假", "休假"], "25": ["休假", "休假"], "27": ["休假", "休假"], "28": ["平安", "平安"], "29": ["特休", "特休"], "30": ["特休", "特休"], "31": ["休假", "休假"], "23": ["", "-"]}, "鍾文鶯": {"1": ["江山", "江山"], "2": ["休假", "休假"], "3": ["江山", "江山"], "4": ["江山", "江山"], "5": ["江山", "江山"], "6": ["休假", "休假"], "7": ["江山", "江山"], "8": ["休假", "休假"], "9": ["休假", "休假"], "10": ["江山", "江山"], "11": ["江山", "江山"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["江山", "江山"], "15": ["江山", "江山"], "16": ["江山", "江山"], "17": ["江山", "江山"], "18": ["江山", "江山"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["江山", "江山"], "22": ["江山", "江山"], "23": ["江山", "江山"], "24": ["江山", "江山"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["江山", "江山"], "29": ["江山", "江山"], "30": ["江山", "江山"], "31": ["江山", "江山"]}, "林智仁": {"1": ["岱江", "岱江"], "2": ["岱江", "岱江"], "3": ["岱江", "岱江"], "4": ["岱江", "岱江"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["補休", "補休"], "8": ["岱江", "岱江"], "9": ["岱江", "岱江"], "10": ["岱江", "岱江"], "11": ["岱江", "岱江"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["岱江", "岱江"], "15": ["岱江", "岱江"], "16": ["岱江", "岱江"], "17": ["岱江", "岱江"], "18": ["岱江", "岱江"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["岱江", "岱江"], "22": ["岱江", "岱江"], "23": ["岱江", "岱江"], "24": ["岱江", "岱江"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["岱江", "岱江"], "29": ["岱江", "岱江"], "30": ["岱江", "岱江"], "31": ["岱江", "岱江"]}, "黃千千": {"1": ["岑海", "岑海"], "2": ["岑海", "岑海"], "3": ["岑海", "岑海"], "4": ["岑海", "岑海"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["岑海", "岑海"], "8": ["岑海", "岑海"], "9": ["岑海", "岑海"], "10": ["岑海", "岑海"], "11": ["岑海", "岑海"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["岑海", "岑海"], "15": ["岑海", "岑海"], "16": ["岑海", "岑海"], "17": ["岑海", "岑海"], "18": ["岑海", "岑海"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["岑海", "岑海"], "22": ["岑海", "岑海"], "23": ["岑海", "岑海"], "24": ["岑海", "岑海"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["岑海", "岑海"], "29": ["岑海", "岑海"], "30": ["岑海", "岑海"], "31": ["岑海", "岑海"]}, "蔡貞慧": {"5": ["休假", "休假"], "6": ["休假", "休假"], "8": ["興中", "興中"], "9": ["興中", "興中"], "10": ["興中", "興中"], "11": ["興中", "興中"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["興中", "興中"], "15": ["興中", "興中"], "16": ["興中", "興中"], "17": ["興中", "興中"], "18": ["興中", "興中"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["興中", "興中"], "22": ["興中", "興中"], "23": ["興中", "興中"], "24": ["興中", "興中"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["興中", "興中"], "29": ["興中", "興中"], "30": ["興中", "興中"], "31": ["興中", "興中"]}, "黃筱蘋": {"1": ["振寮", "振寮"], "2": ["振寮", "振寮"], "3": ["振寮", "振寮"], "4": ["興中", "興中"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["振寮", "振寮"], "8": ["振寮", "振寮"], "9": ["振寮", "振寮"], "10": ["振寮", "振寮"], "11": ["振寮", "振寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["振寮", "振寮"], "15": ["振寮", "振寮"], "16": ["振寮", "振寮"], "17": ["振寮", "振寮"], "18": ["振寮", "振寮"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["振寮", "振寮"], "22": ["振寮", "振寮"], "23": ["振寮", "振寮"], "24": ["振寮", "振寮"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["振寮", "振寮"], "29": ["振寮", "振寮"], "30": ["振寮", "振寮"], "31": ["振寮", "振寮"]}, "李孟娟": {"1": ["興中", "興中"], "2": ["永安", "永安"], "3": ["永安", "永安"], "4": ["永安", "永安"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["永安", "永安"], "8": ["永安", "永安"], "9": ["永安", "永安"], "10": ["永安", "永安"], "11": ["永安", "永安"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["永安", "永安"], "15": ["永安", "永安"], "16": ["永安", "永安"], "17": ["永安", "永安"], "18": ["永安", "永安"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["永安", "永安"], "22": ["永安", "永安"], "23": ["永安", "永安"], "24": ["永安", "永安"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["永安", "永安"], "29": ["永安", "永安"], "30": ["永安", "永安"], "31": ["永安", "永安"]}, "蔡芸樺": {"1": ["新岑", "新岑"], "2": ["新岑", "新岑"], "3": ["新岑", "新岑"], "4": ["新岑", "新岑"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["新岑", "新岑"], "8": ["新岑", "新岑"], "9": ["新岑", "新岑"], "10": ["新岑", "新岑"], "11": ["新岑", "新岑"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["新岑", "新岑"], "15": ["新岑", "新岑"], "16": ["新岑", "新岑"], "17": ["新岑", "新岑"], "18": ["新岑", "新岑"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["新岑", "新岑"], "22": ["新岑", "新岑"], "23": ["新岑", "新岑"], "24": ["新岑", "新岑"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["新岑", "新岑"], "29": ["新岑", "新岑"], "30": ["新岑", "新岑"], "31": ["新岑", "新岑"]}, "徐暐達": {"1": ["復興", "復興"], "2": ["復興", "復興"], "3": ["復興", "復興"], "4": ["復興", "復興"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["復興", "復興"], "8": ["復興", "復興"], "9": ["復興", "復興"], "10": ["復興", "復興"], "11": ["特休", "特休"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["復興", "復興"], "15": ["復興", "復興"], "16": ["復興", "復興"], "17": ["復興", "復興"], "18": ["特休", "特休"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["復興", "復興"], "22": ["復興", "復興"], "23": ["復興", "復興"], "24": ["復興", "復興"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["復興", "復興"], "29": ["復興", "復興"], "30": ["復興", "復興"], "31": ["復興", "復興"]}, "劉潤琴": {"1": ["水頭", "水頭"], "2": ["水頭", "水頭"], "3": ["水頭", "水頭"], "4": ["水頭", "水頭"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["水頭", "水頭"], "8": ["水頭", "水頭"], "9": ["水頭", "水頭"], "10": ["水頭", "水頭"], "11": ["水頭", "水頭"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["休假", "休假"], "15": ["水頭", "水頭"], "16": ["水頭", "水頭"], "17": ["水頭", "水頭"], "18": ["水頭", "水頭"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["水頭", "水頭"], "22": ["水頭", "水頭"], "23": ["水頭", "水頭"], "24": ["水頭", "水頭"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["水頭", "水頭"], "29": ["水頭", "水頭"], "30": ["水頭", "水頭"], "31": ["水頭", "水頭"]}, "張淑貞": {"1": ["興中村", "興中村"], "2": ["興中村", "興中村"], "3": ["興中村", "興中村"], "4": ["興中村", "興中村"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["興中村", "興中村"], "8": ["興中村", "興中村"], "9": ["興中村", "興中村"], "10": ["興中村", "興中村"], "11": ["興中村", "興中村"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["興中村", "興中村"], "15": ["興中村", "興中村"], "16": ["興中村", "興中村"], "17": ["興中村", "興中村"], "18": ["興中村", "興中村"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["興中村", "興中村"], "22": ["興中村", "興中村"], "23": ["興中村", "興中村"], "24": ["興中村", "興中村"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["興中村", "興中村"], "29": ["興中村", "興中村"], "30": ["興中村", "興中村"], "31": ["興中村", "興中村"]}, "蔡尚文": {"1": ["新店", "新店"], "2": ["新店", "新店"], "3": ["新店", "新店"], "4": ["新店", "新店"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["新店", "新店"], "8": ["新店", "新店"], "9": ["新店", "新店"], "10": ["新店", "新店"], "11": ["新店", "新店"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["新店", "新店"], "15": ["新店", "新店"], "16": ["新店", "新店"], "17": ["新店", "新店"], "18": ["新店", "新店"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["新店", "新店"], "22": ["新店", "新店"], "23": ["新店", "新店"], "24": ["補休", "補休"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["新店", "新店"], "29": ["新店", "新店"], "30": ["新店", "新店"], "31": ["新店", "新店"]}, "袁子晏": {"1": ["官和", "官和"], "2": ["官和", "官和"], "3": ["官和", "官和"], "4": ["官和", "官和"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["官和", "官和"], "8": ["官和", "官和"], "9": ["官和", "官和"], "10": ["官和", "官和"], "11": ["官和", "官和"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["官和", "官和"], "15": ["官和", "官和"], "16": ["官和", "官和"], "17": ["官和", "官和"], "18": ["補休", "補休"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["官和", "官和"], "22": ["官和", "官和"], "23": ["官和", "官和"], "24": ["官和", "官和"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["官和", "官和"], "29": ["官和", "官和"], "30": ["官和", "官和"], "31": ["官和", "官和"]}, "侯妙薇": {"1": ["考試", "考試"], "2": ["考試", "考試"], "3": ["考試", "考試"], "4": ["考試", "考試"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["考試", "考試"], "8": ["考試", "考試"], "9": ["考試", "考試"], "10": ["考試", "考試"], "11": ["考試", "考試"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["特休", "特休"], "15": ["考試", "考試"], "16": ["考試", "考試"], "17": ["考試", "考試"], "18": ["考試", "考試"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["特休", "特休"], "22": ["考試", "考試"], "23": ["考試", "考試"], "24": ["考試", "考試"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["考試", "考試"], "29": ["考試", "考試"], "30": ["考試", "考試"], "31": ["考試", "考試"]}, "侯雅琳": {"1": ["見龍", "見龍"], "2": ["見龍", "見龍"], "3": ["見龍", "見龍"], "4": ["特休", "特休"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["見龍", "見龍"], "8": ["見龍", "見龍"], "9": ["特休", "特休"], "10": ["見龍", "見龍"], "11": ["見龍", "見龍"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["見龍", "見龍"], "15": ["特休", "特休"], "16": ["特休", "特休"], "17": ["見龍", "見龍"], "18": ["見龍", "見龍"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["見龍", "見龍"], "22": ["見龍", "見龍"], "23": ["見龍", "見龍"], "24": ["見龍", "見龍"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["見龍", "見龍"], "29": ["見龍", "見龍"], "30": ["見龍", "見龍"], "31": ["見龍", "見龍"]}, "黃靚": {"1": ["下寮", "下寮"], "2": ["下寮", "下寮"], "3": ["下寮", "下寮"], "4": ["特休", "特休"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["特休", "特休"], "8": ["下寮", "下寮"], "9": ["下寮", "下寮"], "10": ["特休", "特休"], "11": ["下寮", "下寮"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["下寮", "下寮"], "15": ["下寮", "下寮"], "16": ["下寮", "下寮"], "17": ["下寮", "下寮"], "18": ["下寮", "下寮"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["下寮", "下寮"], "22": ["下寮", "下寮"], "23": ["下寮", "下寮"], "24": ["下寮", "下寮"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["下寮", "下寮"], "29": ["下寮", "下寮"], "30": ["下寮", "下寮"], "31": ["下寮", "下寮"]}, "黃意筑": {"1": ["藥局", "藥局"], "3": ["藥局", "藥局"], "4": ["平安", "平安"], "5": ["休假", "休假"], "6": ["休假", "休假"], "7": ["平安", "平安"], "8": ["藥局", "藥局"], "10": ["藥局", "藥局"], "11": ["平安", "平安"], "12": ["藥局", "藥局"], "13": ["休假", "休假"], "14": ["平安", "平安"], "15": ["藥局", "藥局"], "17": ["藥局", "藥局"], "18": ["平安", "平安"], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["平安", "平安"], "22": ["藥局", "藥局"], "24": ["藥局", "藥局"], "25": ["休假", "休假"], "26": ["藥局", "藥局"], "27": ["休假", "休假"], "28": ["藥局", "藥局"], "29": ["休假", "休假"], "30": ["休假", "休假"], "31": ["休假", "休假"]}, "黃相瑜": {"1": ["", "清禾"], "3": ["", "清禾"], "4": ["", "清禾"], "6": ["休假", "休假"], "7": ["", "清禾"], "8": ["", "清禾"], "10": ["休假", "休假"], "11": ["", "清禾"], "13": ["休假", "休假"], "14": ["", "清禾"], "15": ["", "清禾"], "17": ["", "清禾"], "18": ["", "清禾"], "22": ["休假", "休假"], "24": ["", "清禾"], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["", "清禾"], "29": ["", "清禾"], "31": ["", "清禾"]}, "黃尹慈": {"1": ["清禾", ""], "2": ["清禾", ""], "3": ["清禾", ""], "4": ["清禾", ""], "5": ["清禾", ""], "6": ["休假", "休假"], "7": ["清禾", ""], "8": ["清禾", ""], "9": ["清禾", ""], "10": ["清禾", ""], "11": ["休假", "休假"], "12": ["休假", "休假"], "13": ["休假", "休假"], "14": ["清禾", ""], "15": ["清禾", ""], "16": ["清禾", ""], "17": ["清禾", ""], "18": ["清禾", ""], "19": ["休假", "休假"], "20": ["休假", "休假"], "21": ["休假", "休假"], "22": ["清禾", ""], "23": ["清禾", ""], "24": ["清禾", ""], "25": ["休假", "休假"], "26": ["休假", "休假"], "27": ["休假", "休假"], "28": ["休假", "休假"], "29": ["清禾", ""], "31": ["休假", "休假"]}, "許勻瑄": {"1": ["清禾", "清禾"], "2": ["清禾", "清禾"], "3": ["清禾", "清禾"], "4": ["清禾", "清禾"], "5": ["清禾", ""], "6": ["休假", "休假"], "7": ["清禾", "清禾"], "8": ["清禾", "清禾"], "9": ["清禾", ""], "10": ["清禾", "清禾"], "11": ["清禾", "清禾"], "12": ["清禾", ""], "13": ["休假", "休假"], "14": ["清禾", "清禾"], "15": ["清禾", "清禾"], "16": ["清禾", "清禾"], "17": ["清禾", "清禾"], "18": ["清禾", "清禾"], "19": ["清禾", ""], "20": ["休假", "休假"], "21": ["清禾", "清禾"], "22": ["清禾", "清禾"], "23": ["清禾", "清禾"], "24": ["清禾", "清禾"], "25": ["休假", "休假"], "26": ["請假", "請假"], "27": ["休假", "休假"], "28": ["清禾", "清禾"], "29": ["清禾", "清禾"], "30": ["清禾", ""], "31": ["清禾", "清禾"]}}, "notes": [{"id": "n1", "text": "12/4　見龍停課補12/6"}, {"id": "n2", "text": "12/5　江山補課"}, {"id": "n3", "text": "12/8　江山停課"}]}}};
+/* ================= Firebase 登入設定（請依「Firebase設定步驟.md」填入）=================
+   apiKey / authDomain / databaseURL / projectId 都在 Firebase 專案設定 → 一般 → 您的應用程式（網頁）。
+   FB_MAIL_DOMAIN：主管登入時只打「帳號」，程式會自動補成 帳號@這個網域 去登入。 */
+const FB_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:""};
+const FB_MAIL_DOMAIN="pbl.local";
+const INIT={"v": 1, "sites": [{"name": "平安", "color": "#f6d8cb", "clinic": true, "event": false}, {"name": "岑海", "color": "#eef2c9", "clinic": false, "event": false}, {"name": "岱江", "color": "#d3f1cf", "clinic": false, "event": false}, {"name": "興中", "color": "#cff3e4", "clinic": false, "event": false}, {"name": "振寮", "color": "#cde0f3", "clinic": false, "event": false}, {"name": "江山", "color": "#d9ccf6", "clinic": false, "event": false}, {"name": "永安", "color": "#f3cdf1", "clinic": false, "event": false}, {"name": "新岑", "color": "#f5ced6", "clinic": false, "event": false}, {"name": "復興", "color": "#f6e4cc", "clinic": false, "event": false}, {"name": "北華", "color": "#dfeec6", "clinic": false, "event": false}, {"name": "水頭", "color": "#cdeed6", "clinic": false, "event": false}, {"name": "興中村", "color": "#cdf1ef", "clinic": false, "event": false}, {"name": "新店", "color": "#cfd9f5", "clinic": false, "event": false}, {"name": "官和", "color": "#e0cff3", "clinic": false, "event": false}, {"name": "考試", "color": "#f5cfe8", "clinic": false, "event": false}, {"name": "見龍", "color": "#f4d0cf", "clinic": false, "event": false}, {"name": "下寮", "color": "#f6f0cb", "clinic": false, "event": false}, {"name": "國姓", "color": "#dbf0c4", "clinic": false, "event": false}, {"name": "西安", "color": "#cff1dc", "clinic": false, "event": false}, {"name": "清禾", "color": "#d0d0f4", "clinic": true, "event": false}, {"name": "協會", "color": "#f4c9d3", "clinic": false, "event": false}, {"name": "成果", "color": "#dccdf4", "clinic": false, "event": true}, {"name": "藥局", "color": "#c6efe6", "clinic": true, "event": false}, {"name": "型厝", "color": "", "clinic": false, "event": false}, {"name": "龍港", "color": "", "clinic": false, "event": false}, {"name": "溪下", "color": "", "clinic": false, "event": false}, {"name": "雙", "color": "", "clinic": false, "event": false}, {"name": "圍潭", "color": "", "clinic": false, "event": false}, {"name": "開會", "color": "#f7cfe6", "clinic": false, "event": true}], "footer": "診所：【早】08:00–12:00、【午】14:00–18:00　|　據點：【早】08:00–12:00、【午】12:30–16:30", "months": {}};
 const KEY="roster_app_v1",RKEY="roster_app_rules_v1";
+var fbAuth=null,fbDb=null,fbUser=null,fbReady=false,applyingRemote=false,pushT=null,pushRT=null,lastRev=0,lastRRev=0,SID=Math.random().toString(36).slice(2);
 const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0"),W="日一二三四五六";
 const LV=["特休","補休","請假"],OFF="休假";
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 if(!S||!S.months)S=JSON.parse(JSON.stringify(INIT));
 let RULES=null;try{RULES=JSON.parse(localStorage.getItem(RKEY)||"null")}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function saveRules(){try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
+function saveRules(){try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}cloudPushRules()}
 const now=new Date();let cur=now.getFullYear()+"-"+p2(now.getMonth()+1);
 let brush="平安",mode="half",stroke=null,undoS=[],redoS=[],badSet=new Set();
 const siteOf=n=>S.sites.find(s=>s.name===n);
@@ -175,7 +179,7 @@ function render(){
  const legend=S.sites.map(s=>`<span class="lg" style="background:${s.color||"#fff"};${s.color?"":"box-shadow:inset 0 0 0 1px #d5d8dd;"}${s.clinic&&s.name==="藥局"?"font-weight:700":""}">${s.name}</span>`).join("")+`<span class="lg" style="background:#fbdca9;font-weight:700">${OFF}／特休／補休／請假</span>`;
  const notes=M.notes.map(x=>`<span class="note">${x.text}<i class="noprint" data-nd="${x.id}" title="刪除">✕</i></span>`).join("")+`<button class="btn sm noprint" id="addNote">＋備註</button>`;
  let h=`<h1 class="ttl">${y-1911}年${m}月份 班表</h1><div class="legend">${legend}</div><div class="notes">${notes}</div>`;
- h+=`<table class="t" id="tb"><thead><tr><th>日期</th>${M.staff.map(n=>`<th data-sn="${n}" title="${brush===""?"用掃把點＝清除整月；長按＝清除整月":"長按＝用目前筆刷填滿本月平日（不含週六日）"}">${n}<i class="xedit noprint" data-xe="${n}" title="編輯欄位（改名／移動）">✎</i><i class="xdel noprint" data-xd="${n}" title="刪除這位老師">✕</i></th>`).join("")}</tr></thead><tbody>`;
+ h+=`<table class="t" id="tb"><thead><tr><th>日期</th>${M.staff.map(n=>`<th data-sn="${n}" title="${brush===""?"用掃把點＝清除整月；長按＝老師選單":"長按＝老師選單（填滿平日、編輯、刪除…）"}">${n}<i class="xedit noprint" data-xe="${n}" title="編輯欄位（改名／移動）">✎</i><i class="xdel noprint" data-xd="${n}" title="刪除這位老師">✕</i></th>`).join("")}</tr></thead><tbody>`;
  for(let d=1;d<=dim;d++){
   const w=dowOf(cur,d),we=w===0||w===6;
   const allOff=M.staff.length&&M.staff.every(n=>{const[a,p]=get(n,d);return a===OFF&&p===OFF});
@@ -306,7 +310,7 @@ $("fx").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if
 $("bRule").onclick=()=>$("fr").click();
 $("fr").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.format!=="pbm-rules"||!Array.isArray(j.sites)||!Array.isArray(j.staff))throw 0;j.holidays=j.holidays||[];j.closures=j.closures||[];RULES=j;saveRules();check();render()}catch(x){alert("這不是有效的規則檔（需為 pbm-rules 格式的 JSON）")}};r.readAsText(f)};
 /* ---------- PNG 匯出（用 canvas 照版面重畫）---------- */
-function buildPng(){
+function buildPng(opt){opt=opt||{};const BG=opt.bricks!==false;
  const M=mon(),{y,m}=parseYM(cur),dim=dimOf(cur),FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',SC=2;
  const colW=84,dateW=80,pad=36,headH=54;const cols=M.staff.length;const tw=dateW+cols*colW,Wd=tw+pad*2;
  const mc=document.createElement("canvas").getContext("2d");mc.font=`14px ${FONT}`;
@@ -319,25 +323,25 @@ function buildPng(){
  let th=headH;for(let d=1;d<=dim;d++)th+=rowH(d);
  const topH=60+lg.rows*34+(M.notes.length?nt.rows*34:0)+10;const Ht=pad+topH+th+50+pad/2;
  const cv=document.createElement("canvas");cv.width=Wd*SC;cv.height=Ht*SC;const c=cv.getContext("2d");c.scale(SC,SC);
- c.fillStyle="#fcfaf6";c.fillRect(0,0,Wd,Ht);c.textBaseline="middle";
- c.fillStyle="#2a2724";c.font=`bold 30px "Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif`;c.textAlign="left";c.fillText(`${y-1911}年${m}月份 班表`,pad,pad+18);c.fillStyle="#b08d57";c.fillRect(pad,pad+38,140,2);
+ c.fillStyle="#fff";c.fillRect(0,0,Wd,Ht);c.textBaseline="middle";
+ c.fillStyle="#1f2430";c.font=`bold 30px ${FONT}`;c.textAlign="left";c.fillText(`${y-1911}年${m}月份 班表`,pad,pad+18);
  let yy=pad+54;
- const chipBox=(x,yv,w,h,txt,bg,fg,bold,fs)=>{if(bg){rr(c,x,yv,w,h,Math.min(9,h/2.4));c.fillStyle=bg;c.fill()}c.fillStyle=fg||"#2a2724";c.font=`${bold?"bold ":""}${fs||14}px ${FONT}`;c.textAlign="center";c.fillText(txt,x+w/2,yv+h/2+1)};
+ const chipBox=(x,yv,w,h,txt,bg,fg,bold,fs)=>{if(bg){rr(c,x,yv,w,h,Math.min(9,h/2.4));c.fillStyle=bg;c.fill()}c.fillStyle=fg||"#2b2f3a";c.font=`${bold?"bold ":""}${fs||14}px ${FONT}`;c.textAlign="center";c.fillText(txt,x+w/2,yv+h/2+1)};
  lgItems.forEach((t,i)=>{const p=lg.pos[i],s=siteOf(t);const bg=t===LGALL?"#fbdca9":(s&&s.color)||null;
-  if(!bg){rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#cfc6b6";c.stroke()}
+  if(!bg){rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#d5d8dd";c.stroke()}
   chipBox(pad+p.x,yy+p.r*34,p.w,26,t,bg,null,t===LGALL||t==="藥局")});
  yy+=lg.rows*34;
- if(M.notes.length){M.notes.forEach((n,i)=>{const p=nt.pos[i];rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#dad2c4";c.lineWidth=1;c.stroke();chipBox(pad+p.x,yy+p.r*34,p.w,26,n.text,null,"#2a2724")});yy+=nt.rows*34}
+ if(M.notes.length){M.notes.forEach((n,i)=>{const p=nt.pos[i];rr(c,pad+p.x,yy+p.r*34,p.w,26,9);c.strokeStyle="#cfd3d9";c.lineWidth=1;c.stroke();chipBox(pad+p.x,yy+p.r*34,p.w,26,n.text,null,"#1f2430")});yy+=nt.rows*34}
  yy+=6;const x0=pad;
  // 表頭
- c.strokeStyle="#dad2c4";c.lineWidth=1;
- c.fillStyle="#2a2724";c.font=`bold 19px ${FONT}`;c.textAlign="center";c.fillText("日期",x0+dateW/2,yy+headH/2);
+ c.strokeStyle="#e4e6ea";c.lineWidth=1;
+ c.fillStyle="#1f2430";c.font=`bold 19px ${FONT}`;c.textAlign="center";c.fillText("日期",x0+dateW/2,yy+headH/2);
  M.staff.forEach((n,i)=>c.fillText(n,x0+dateW+i*colW+colW/2,yy+headH/2));
  let ry=yy+headH;
  const line=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
  for(let d=1;d<=dim;d++){const h=rowH(d),w=dowOf(cur,d),we=w===0||w===6;
-  if(we){c.fillStyle="#f5ebe6";c.fillRect(x0,ry,tw,h)}
-  c.fillStyle=we?"#a3423b":"#2a2724";c.font=`bold 18px ${FONT}`;c.textAlign="left";c.fillText(`${d}${W[w]}`,x0+10,ry+h/2+1);
+  if(we){c.fillStyle="#fdf0ee";c.fillRect(x0,ry,tw,h)}
+  c.fillStyle=we?"#d6483f":"#1f2430";c.font=`bold 18px ${FONT}`;c.textAlign="left";c.fillText(`${d}${W[w]}`,x0+10,ry+h/2+1);
   M.staff.forEach((n,i)=>{const[a,p]=get(n,d),cx=x0+dateW+i*colW;
    const draw=(v,yv,hh,fs)=>{if(v==="-"){c.fillStyle="#111";const lw=Math.min(24,colW*0.3);c.fillRect(cx+colW/2-lw/2,yv+hh/2-1,lw,2)}else if(v===OFF||LV.includes(v))chipBox(cx+4,yv,colW-8,hh,v,"#fbdca9",null,1,fs);
     else{const s=siteOf(v);chipBox(cx+4,yv,colW-8,hh,v,s&&s.color||null,null,s&&(s.event||v==="藥局"),fs)}};
@@ -345,14 +349,14 @@ function buildPng(){
    if(a&&a===p)draw(a,ry+4,h-8,17);
    else{const hh=(h-8)/2;if(a)draw(a,ry+4,hh,14);
     if(p)draw(p,ry+4+hh,hh,14)}});
-  c.strokeStyle="#dad2c4";line(x0,ry+h,x0+tw,ry+h);ry+=h}
- c.strokeStyle="#dad2c4";for(let i=0;i<=cols;i++)line(x0+dateW+i*colW,yy,x0+dateW+i*colW,ry);line(x0,yy,x0,ry);line(x0,yy,x0+tw,yy);line(x0,yy+headH,x0+tw,yy+headH);c.strokeStyle="#34503f";c.lineWidth=2;line(x0,yy+headH,x0+tw,yy+headH);c.lineWidth=1;
- c.fillStyle="#857c70";c.font=`14px ${FONT}`;c.textAlign="left";c.fillText(S.footer||"",pad,ry+26);
+  c.strokeStyle="#e4e6ea";line(x0,ry+h,x0+tw,ry+h);ry+=h}
+ c.strokeStyle="#e4e6ea";for(let i=0;i<=cols;i++)line(x0+dateW+i*colW,yy,x0+dateW+i*colW,ry);line(x0,yy,x0,ry);line(x0,yy,x0+tw,yy);line(x0,yy+headH,x0+tw,yy+headH);
+ c.fillStyle="#7a808c";c.font=`14px ${FONT}`;c.textAlign="left";c.fillText(S.footer||"",pad,ry+26);
  return{cv,y,m}}
 function exportPng(){const{cv,y,m}=buildPng();
  cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${y-1911}年${m}月份班表.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},"image/png")}
 /* ---------- 列印 A4：直接印「匯出圖片」那張圖 ---------- */
-function printPng(){const{cv}=buildPng();const img=document.createElement("img");img.id="printImg";
+function printPng(){const{cv}=buildPng({bricks:false});const img=document.createElement("img");img.id="printImg";
  const done=()=>{img.remove();document.body.classList.remove("pimg");window.removeEventListener("afterprint",done)};
  img.onload=()=>{document.body.classList.add("pimg");window.addEventListener("afterprint",done);setTimeout(()=>window.print(),60)};
  img.src=cv.toDataURL("image/png");document.body.appendChild(img)}
@@ -368,7 +372,7 @@ function drawDlg(){
  const M=mon();let h="";
  if(dtab==="staff"){h=`<div class="sm">${cur} 的員工欄位（新月份會沿用上個月的名單）。改名會一起改班表內容。</div>`+M.staff.map((n,i)=>`<div class="row"><input type="text" value="${n}" data-ren="${i}"><button class="btn sm" data-up="${i}">↑</button><button class="btn sm" data-dn="${i}">↓</button><button class="btn sm" data-del="${i}">刪除</button></div>`).join("")+`<div class="row"><input type="text" id="newStaff" placeholder="新增員工姓名"><button class="btn sm" id="addStaff">新增</button></div>`}
  if(dtab==="site"){h=S.sites.map((s,i)=>`<div class="row"><input type="text" value="${s.name}" data-sn="${i}"><input type="color" value="${s.color||"#ffffff"}" data-sc="${i}"><label><input type="checkbox" data-scl="${i}" ${s.clinic?"checked":""}> 診所</label><label><input type="checkbox" data-sev="${i}" ${s.event?"checked":""}> 活動</label><button class="btn sm" data-sdel="${i}">刪除</button></div>`).join("")+`<div class="row"><input type="text" id="newSite" placeholder="新增地點名稱"><button class="btn sm" id="addSite">新增</button></div><div class="sm">「診所」決定匯出 Excel 的時段（早 08:00–12:00、午 14:00–18:00；據點午為 12:30–16:30）；「活動」（成果、開會）不參與規則檢查。</div>`}
- if(dtab==="etc"){h=`<div class="sm">表格下方的說明文字</div><textarea id="footTxt" rows="2">${S.footer||""}</textarea><div class="row" style="margin-top:10px"><button class="btn" id="clrMonth">清空 ${cur} 整月班表</button><button class="btn" id="resetAll">還原成初始資料（清除所有月份）</button></div>`}
+ if(dtab==="etc"){h=`<div class="sm">表格下方的說明文字</div><textarea id="footTxt" rows="2">${S.footer||""}</textarea><div class="row" style="margin-top:10px"><button class="btn" id="bkOut">⬇ 匯出完整資料（JSON）</button><button class="btn" id="bkIn">⬆ 匯入完整資料（JSON）</button><button class="btn" id="clrMonth">清空 ${cur} 整月班表</button><button class="btn" id="resetAll">還原成初始資料（清除所有月份）</button></div>`}
  $("db").innerHTML=h}
 $("dh").onclick=e=>{const t=e.target.dataset.t;if(t){dtab=t;drawDlg()}};
 $("dclose").onclick=()=>{$("dlg").close();palette();render();check()};
@@ -491,7 +495,7 @@ const lpCancel=()=>{clearTimeout(lpT);lpT=null};
 $("paper").addEventListener("pointerdown",e=>{const dc=e.target.closest&&e.target.closest("td.dt");
  if(dc){const d=+dc.parentElement.dataset.d;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;delDay(d)},550);return}
  const th=e.target.closest&&e.target.closest("th[data-sn]");if(!th||e.target.dataset.xd||e.target.dataset.xe)return;
- lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;fillPerson(th.dataset.sn)},550)});
+ lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpFired=true;openMenu(th.dataset.sn)},550)});
 window.addEventListener("pointermove",e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>8)lpCancel()});
 ["pointerup","pointercancel"].forEach(t=>window.addEventListener(t,()=>{lpCancel();setTimeout(()=>{lpFired=false},60)}));
 $("paper").addEventListener("contextmenu",e=>{const th=e.target.closest&&e.target.closest("th[data-sn]");if(th){e.preventDefault();if(e.pointerType==="mouse"||e.pointerType===undefined&&!("ontouchstart" in window))openStaff(th.dataset.sn)}});
@@ -541,19 +545,118 @@ $("emBody").onchange=e=>{const mn=e.target.dataset&&e.target.dataset.em;
  if(mn!==undefined){S.emMax=S.emMax||{};S.emMax[mn]=Math.max(0,parseInt(e.target.value)||0);save();emScope=true;drawEmpty();return}
  const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
  const off=new Set(S.emOff||[]);e.target.checked?off.delete(n):off.add(n);S.emOff=[...off];save();drawEmpty()};
-/* ---------- last open（全協會共用）----------
-   LASTOPEN_DB 填 Firebase Realtime Database 的網址（不含結尾斜線），例：
-   https://pbmfirebase-default-rtdb.asia-southeast1.firebasedatabase.app
-   留空＝只記錄本機（本瀏覽器）。 */
-const LASTOPEN_DB="";
-(async function(){const K="pbl_last_open",el=$("lastOpen"),now=Date.now(),z=n=>String(n).padStart(2,"0");
+/* ---------- last open（登入後，全協會共用）---------- */
+async function lastOpenRun(db){const K="pbl_last_open",el=$("lastOpen"),now=Date.now(),z=n=>String(n).padStart(2,"0");
  const fmt=t=>{const d=new Date(t);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
  const local=()=>{try{const p=+localStorage.getItem(K);localStorage.setItem(K,now);return p}catch(e){return 0}};
- if(!LASTOPEN_DB){const p=local();el.textContent="last open: "+(p?fmt(p):"首次開啟")+"（僅本機紀錄）";return}
- const url=LASTOPEN_DB.replace(/\/+$/,"")+"/pbl_last_open.json";
- try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw 0;const prev=await r.json();
-  const w=await fetch(url,{method:"PUT",body:JSON.stringify(now)});if(!w.ok)throw 0;
+ if(!db){const p=local();el.textContent="last open: "+(p?fmt(p):"首次開啟")+"（僅本機紀錄）";return}
+ try{const ref=db.ref("pbl/last_open"),prev=(await ref.once("value")).val();await ref.set(now);
   el.textContent="last open: "+(prev?fmt(+prev):"首次開啟")}
- catch(e){const p=local();el.textContent="last open: "+(p?fmt(p):"—")+"（雲端連不上，顯示本機紀錄）"}})();
+ catch(e){const p=local();el.textContent="last open: "+(p?fmt(p):"—")+"（雲端連不上，顯示本機紀錄）"}}
+
+/* ---------- 長按姓名：老師選單 ---------- */
+let mnCur=null;
+function openMenu(n){if($("dlgMn").open||$("dlgSt").open||!mon().staff.includes(n))return;mnCur=n;
+ const lab=brush===""?null:(brush==="-"?"無班":brush);
+ $("mnT").textContent="「"+n+"」";
+ $("mnBody").innerHTML=(lab?`<button class="btn mn" data-a="fill">用「${lab}」填滿本月平日（週一至五）</button>`:"")+
+  `<button class="btn mn" data-a="clr">清除本月整月班表</button><button class="btn mn" data-a="edit">編輯欄位（改名／移動）</button><button class="btn mn" data-a="del" style="color:var(--red)">刪除這位老師（從名單移除）</button><button class="btn mn" data-a="multi" style="color:var(--red)">選擇多位老師…（清除班表／從名單刪除）</button>`;
+ $("dlgMn").showModal()}
+$("mnX").onclick=()=>$("dlgMn").close();
+$("mnBody").onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;$("dlgMn").close();const n=mnCur;
+ if(a==="fill")fillPerson(n);else if(a==="clr")clearPerson(n);else if(a==="edit")openStaff(n);else if(a==="del")delStaff(n);else if(a==="multi")openMulti()};
+function openMulti(){const M=mon();
+ $("muBody").innerHTML=`<div class="sm">勾選老師後：「清除所選班表」只清掉 ${cur} 的班表、老師名單保留，可按「復原」還原；「從名單刪除」會連欄位和班表一起移除，無法復原</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px">`+
+  M.staff.map(n=>`<label style="min-width:88px"><input type="checkbox" data-mu="${n}"${n===mnCur?" checked":""}> ${n}</label>`).join("")+`</div>`;
+ $("dlgMu").showModal()}
+$("muX").onclick=()=>$("dlgMu").close();
+$("muClr").onclick=()=>{const M=mon(),sel=[...document.querySelectorAll("#muBody [data-mu]:checked")].map(c=>c.dataset.mu);
+ if(!sel.length){alert("請先勾選老師");return}
+ const snap=new Map();let k=0;sel.forEach(n=>Object.keys(M.cells[n]||{}).forEach(d=>{snap.set(n+"|"+d,M.cells[n][d].slice());k++}));
+ if(!k){alert("所選老師本月都沒有班表");return}
+ if(!confirm(`清除這 ${sel.length} 位老師 ${cur} 整個月的班表？\n${sel.join("、")}\n（老師名單保留，可按「復原」還原）`))return;
+ sel.forEach(n=>{M.cells[n]={}});undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];save();render();check();
+ $("dlgMu").close();$("msg").textContent=`已清除 ${sel.length} 位老師的 ${cur} 班表（${k} 天），可按「復原」還原`};
+$("muAll").onclick=()=>document.querySelectorAll("#muBody [data-mu]").forEach(c=>c.checked=true);
+$("muNone").onclick=()=>document.querySelectorAll("#muBody [data-mu]").forEach(c=>c.checked=false);
+$("muDo").onclick=()=>{const M=mon(),sel=[...document.querySelectorAll("#muBody [data-mu]:checked")].map(c=>c.dataset.mu);
+ if(!sel.length){alert("請先勾選要刪除的老師");return}
+ if(!confirm(`從 ${cur} 名單刪除這 ${sel.length} 位老師？\\n${sel.join("、")}\\n（班表一併清除，無法復原）`))return;
+ M.staff=M.staff.filter(n=>!sel.includes(n));sel.forEach(n=>delete M.cells[n]);undoS=[];redoS=[];save();render();check();
+ $("dlgMu").close();$("msg").textContent=`已刪除 ${sel.length} 位老師`};
+
+/* ---------- 登入與雲端同步（Firebase Auth + Realtime Database）---------- */
+const FB_VER="10.12.2",FB_JS=["app","auth","database"].map(n=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${n}-compat.js`);
+const gMsg=(t,err)=>{const m=$("gMsg");m.className=err?"err":"";m.innerHTML=t};
+const mailOf=u=>u.includes("@")?u:u+"@"+FB_MAIL_DOMAIN;
+const whoName=()=>fbUser?(fbUser.email||"").replace("@"+FB_MAIL_DOMAIN,""):"";
+const setSt=t=>{$("cloudSt").textContent=t};
+function normalizeS(o){if(!o.sites)o.sites=JSON.parse(JSON.stringify(INIT.sites));o.months=o.months||{};
+ Object.values(o.months).forEach(m=>{m.staff=m.staff||[];m.cells=m.cells||{};m.notes=m.notes||[]});return o}
+function loadScripts(urls){return urls.reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>no(new Error("載入失敗 "+u));document.head.appendChild(e)})),Promise.resolve())}
+function cloudPush(){if(!fbReady||applyingRemote)return;setSt("☁ 儲存中…");clearTimeout(pushT);pushT=setTimeout(()=>{pushT=null;pushNow()},700)}
+async function pushNow(){const rev=Date.now();lastRev=rev;
+ try{await fbDb.ref("pbl/state").set({json:JSON.stringify(S),rev,by:SID,user:whoName(),at:rev});setSt("☁ 已同步")}catch(e){setSt("⚠ 雲端儲存失敗，請檢查網路");$("msg").textContent="⚠ 雲端儲存失敗："+(e&&e.message||e)}}
+function cloudPushRules(){if(!fbReady||applyingRemote)return;clearTimeout(pushRT);pushRT=setTimeout(()=>{pushRT=null;pushRulesNow()},400)}
+async function pushRulesNow(){const rev=Date.now();lastRRev=rev;
+ try{await fbDb.ref("pbl/rules").set({json:JSON.stringify(RULES||null),rev,by:SID,user:whoName()})}catch(e){$("msg").textContent="⚠ 規則檔雲端儲存失敗"}}
+function applyRemote(v,initial){applyingRemote=true;
+ try{S=normalizeS(JSON.parse(v.json));lastRev=v.rev;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!initial){undoS=[];redoS=[];palette();render();check()}}finally{applyingRemote=false}}
+function onLogout(){fbReady=false;fbUser=null;document.body.classList.add("locked");$("gPass").value="";$("gGo").disabled=false;gMsg("")}
+async function onLogin(u){fbUser=u;$("gGo").disabled=true;gMsg("正在載入班表…");
+ try{const sref=fbDb.ref("pbl/state"),v=(await sref.once("value")).val();
+  if(v&&v.json)applyRemote(v,true);else{normalizeS(S);await pushNow()}
+  const rv=(await fbDb.ref("pbl/rules").once("value")).val();
+  if(rv&&rv.json){try{RULES=JSON.parse(rv.json);lastRRev=rv.rev;try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}}catch(e){}}
+  else if(RULES)await pushRulesNow();
+  sref.on("value",snap=>{const x=snap.val();if(!x||!x.json||x.by===SID||x.rev===lastRev)return;if(pushT)return;
+   applyRemote(x,false);$("msg").textContent=`${x.user||"其他主管"} 剛更新了班表，已自動同步`;setSt("☁ 已同步")});
+  fbDb.ref("pbl/rules").on("value",snap=>{const x=snap.val();if(!x||!x.json||x.by===SID||x.rev===lastRRev)return;
+   try{RULES=JSON.parse(x.json);lastRRev=x.rev;try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}check();render()}catch(e){}});
+  fbReady=true;$("who").textContent="（"+whoName()+"）";setSt("☁ 已同步");
+  document.body.classList.remove("locked");palette();render();check();lastOpenRun(fbDb)}
+ catch(e){const m=String(e&&e.message||e);
+  try{await fbAuth.signOut()}catch(x){}
+  gMsg(/permission_denied/i.test(m)?"此帳號尚未獲得使用權限，請聯絡管理員。":"載入失敗："+m,true)}
+ $("gGo").disabled=false}
+function authMsg(c){return({"auth/invalid-credential":"帳號或密碼錯誤","auth/wrong-password":"帳號或密碼錯誤","auth/user-not-found":"帳號或密碼錯誤","auth/invalid-email":"帳號格式不正確","auth/too-many-requests":"嘗試次數太多，請稍後再試","auth/user-disabled":"此帳號已停用","auth/network-request-failed":"網路連不上，請檢查網路"})[c]||("登入失敗（"+c+"）")}
+$("gShow").onchange=e=>{$("gPass").type=e.target.checked?"text":"password"};
+$("gForm").onsubmit=async e=>{e.preventDefault();if(!fbAuth)return;const u=$("gUser").value.trim(),pw=$("gPass").value;if(!u||!pw){gMsg("請輸入帳號與密碼",true);return}
+ $("gGo").disabled=true;gMsg("登入中…");
+ try{await fbAuth.signInWithEmailAndPassword(mailOf(u),pw)}catch(err){gMsg(authMsg(err.code),true);$("gGo").disabled=false}};
+$("bOut").onclick=async()=>{if(!confirm("要登出嗎？"))return;
+ if(pushT){clearTimeout(pushT);pushT=null;await pushNow()}if(pushRT){clearTimeout(pushRT);pushRT=null;await pushRulesNow()}
+ fbReady=false;try{localStorage.removeItem(KEY);localStorage.removeItem(RKEY)}catch(e){}
+ try{await fbAuth.signOut()}catch(e){}location.reload()};
+window.addEventListener("beforeunload",()=>{if(pushT){clearTimeout(pushT);pushT=null;pushNow()}});
+function fbBoot(){
+ if(!FB_CONFIG.apiKey||!FB_CONFIG.databaseURL){$("gForm").style.display="none";
+  gMsg("<b>尚未設定 Firebase</b><br>請依「Firebase設定步驟.md」，把 apiKey、authDomain、databaseURL、projectId 填到本檔最前面的 FB_CONFIG，再重新開啟。",true);lastOpenRun(null);return}
+ (window.firebase?Promise.resolve():loadScripts(FB_JS)).then(()=>{firebase.initializeApp(FB_CONFIG);fbAuth=firebase.auth();fbDb=firebase.database();
+  fbAuth.onAuthStateChanged(u=>u?onLogin(u):onLogout())}).catch(()=>gMsg("無法載入登入元件，請檢查網路後重新整理。",true))}
+/* ---------- 完整資料備份（JSON）---------- */
+document.addEventListener("click",e=>{const id=e.target.id;
+ if(id==="bkOut"){const t=new Date(),z=n=>String(n).padStart(2,"0"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`班表資料_${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ if(id==="bkIn"){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
+  f.onchange=()=>{const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){alert("這不是有效的 JSON 檔");return}
+   if(!o||typeof o!=="object"||!o.months||!o.sites){alert("檔案內容不是班表資料");return}
+   if(!confirm("匯入會取代目前所有月份與設定"+(fbReady?"（雲端上的資料也會被取代）":"")+"。要繼續嗎？"))return;
+   S=normalizeS(o);undoS=[];redoS=[];save();palette();render();check();$("msg").textContent="已匯入完整資料"};r.readAsText(f.files[0])};f.click()}});
+
+/* ---------- 備註（畫面上不顯示，只在匯出圖片／列印出現）---------- */
+function drawNt(){const M=mon();
+ $("ntBody").innerHTML=`<div class="sm">${cur} 的備註</div>`+
+  (M.notes.length?M.notes.map(x=>`<div class="row" style="margin:5px 0;gap:8px"><span style="flex:1">${x.text}</span><button class="btn sm" data-ntd="${x.id}">刪除</button></div>`).join(""):`<div class="sm" style="margin:6px 0">目前沒有備註</div>`)+
+  `<div class="row" style="margin-top:10px;gap:6px"><input type="text" id="ntIn" placeholder="例如：12/8　江山停課" style="flex:1"><button class="btn on" id="ntAdd">新增</button></div>`}
+function addNt(){const i=$("ntIn"),t=i.value.trim();if(!t)return;mon().notes.push({id:"n"+Date.now(),text:t});save();render();drawNt();$("ntIn").focus()}
+$("bNote").onclick=()=>{drawNt();$("dlgNt").showModal();setTimeout(()=>{const i=$("ntIn");i&&i.focus()},30)};
+$("ntClose").onclick=()=>$("dlgNt").close();
+$("ntBody").onclick=e=>{const d=e.target.dataset&&e.target.dataset.ntd;
+ if(d){const M=mon();M.notes=M.notes.filter(x=>x.id!==d);save();render();drawNt();return}
+ if(e.target.id==="ntAdd")addNt()};
+$("ntBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ntIn"){e.preventDefault();addNt()}});
+fbBoot();
 palette();render();check();
 </script></body></html>
