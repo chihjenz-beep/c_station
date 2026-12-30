@@ -11,11 +11,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:100%;padding:10px 12px 12px;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column}
 .app>*{flex:none}
 .app>.scroller{flex:1 1 auto;min-height:0}
-#gate{display:none;position:fixed;inset:0;z-index:999;background:#f4f5f7;align-items:center;justify-content:center;padding:16px}
-body.locked #gate{display:flex}body.locked .app{display:none}
-.gbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 22px;width:min(340px,100%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
-#gate input[type=text],#gate input[type=password]{display:block;width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:9px;border:1px solid var(--line);border-radius:8px;font-size:15px}
-#gMsg{margin-top:10px;font-size:13px;line-height:1.6}#gMsg.err{color:var(--red)}
 .lo{text-align:right;font-size:11px;color:var(--mut);padding-top:4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}
@@ -96,11 +91,7 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
  td.c.bad{box-shadow:none}.note i{display:none}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-</style></head><body class="locked">
-<div id="gate"><div class="gbox"><div style="font-size:21px;font-weight:700">班表編排</div><div style="margin:2px 0 16px;color:var(--mut);font-size:13px">主管登入</div>
-<form id="gForm"><input id="gUser" type="text" placeholder="帳號" autocomplete="username" autocapitalize="none" spellcheck="false"><input id="gPass" type="password" placeholder="密碼" autocomplete="current-password">
-<label class="sm" style="display:block;margin:2px 0 10px"><input type="checkbox" id="gShow"> 顯示密碼</label><button class="btn on" id="gGo" type="submit" style="width:100%;padding:9px">登入</button></form>
-<div id="gMsg"></div></div></div>
+</style></head><body>
 <div class="app">
 <div class="bar noprint">
   <div class="mnav"><button class="btn sm" id="prev">‹</button><span id="mlabel"></span><button class="btn sm" id="next">›</button><button class="btn sm" id="today">今天</button></div>
@@ -108,8 +99,7 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
  <span style="flex:1"></span>
  <button class="btn" id="bPng">🖼 匯出圖片</button><button class="btn" id="bPrint">🖨 列印 A4</button>
  <button class="btn" id="bXlsx">⬇ 匯出 Excel</button><button class="btn" id="bXin">⬆ 匯入 Excel</button>
- <button class="btn" id="bRule">📐 規則檔</button><button class="btn" id="bSet">⚙ 設定</button><span id="cloudSt" class="lbl" style="font-size:12px"></span><button class="btn" id="bOut" title="登出">🔒 登出<span id="who"></span></button>
-</div>
+ <button class="btn" id="bRule">📐 規則檔</button><button class="btn" id="bSet">⚙ 設定</button></div>
 <div class="brush noprint">
  <div class="pills" id="pal"></div>
  <div class="pills" style="margin-top:6px"><span class="lbl">範圍</span>
@@ -132,21 +122,15 @@ textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6
 <dialog id="dlgCp"><div class="dh"><b>📋 複製月份</b></div><div class="db" id="cpBody"></div><div class="dh" style="justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="cpCancel">取消</button><button class="btn on" id="cpGo">複製</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-/* ================= Firebase 登入設定（請依「Firebase設定步驟.md」填入）=================
-   apiKey / authDomain / databaseURL / projectId 都在 Firebase 專案設定 → 一般 → 您的應用程式（網頁）。
-   FB_MAIL_DOMAIN：主管登入時只打「帳號」，程式會自動補成 帳號@這個網域 去登入。 */
-const FB_CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:""};
-const FB_MAIL_DOMAIN="pbl.local";
 const INIT={"v": 1, "sites": [{"name": "平安", "color": "#f6d8cb", "clinic": true, "event": false}, {"name": "岑海", "color": "#eef2c9", "clinic": false, "event": false}, {"name": "岱江", "color": "#d3f1cf", "clinic": false, "event": false}, {"name": "興中", "color": "#cff3e4", "clinic": false, "event": false}, {"name": "振寮", "color": "#cde0f3", "clinic": false, "event": false}, {"name": "江山", "color": "#d9ccf6", "clinic": false, "event": false}, {"name": "永安", "color": "#f3cdf1", "clinic": false, "event": false}, {"name": "新岑", "color": "#f5ced6", "clinic": false, "event": false}, {"name": "復興", "color": "#f6e4cc", "clinic": false, "event": false}, {"name": "北華", "color": "#dfeec6", "clinic": false, "event": false}, {"name": "水頭", "color": "#cdeed6", "clinic": false, "event": false}, {"name": "興中村", "color": "#cdf1ef", "clinic": false, "event": false}, {"name": "新店", "color": "#cfd9f5", "clinic": false, "event": false}, {"name": "官和", "color": "#e0cff3", "clinic": false, "event": false}, {"name": "考試", "color": "#f5cfe8", "clinic": false, "event": false}, {"name": "見龍", "color": "#f4d0cf", "clinic": false, "event": false}, {"name": "下寮", "color": "#f6f0cb", "clinic": false, "event": false}, {"name": "國姓", "color": "#dbf0c4", "clinic": false, "event": false}, {"name": "西安", "color": "#cff1dc", "clinic": false, "event": false}, {"name": "清禾", "color": "#d0d0f4", "clinic": true, "event": false}, {"name": "協會", "color": "#f4c9d3", "clinic": false, "event": false}, {"name": "成果", "color": "#dccdf4", "clinic": false, "event": true}, {"name": "藥局", "color": "#c6efe6", "clinic": true, "event": false}, {"name": "型厝", "color": "", "clinic": false, "event": false}, {"name": "龍港", "color": "", "clinic": false, "event": false}, {"name": "溪下", "color": "", "clinic": false, "event": false}, {"name": "雙", "color": "", "clinic": false, "event": false}, {"name": "圍潭", "color": "", "clinic": false, "event": false}, {"name": "開會", "color": "#f7cfe6", "clinic": false, "event": true}], "footer": "診所：【早】08:00–12:00、【午】14:00–18:00　|　據點：【早】08:00–12:00、【午】12:30–16:30", "months": {}};
 const KEY="roster_app_v1",RKEY="roster_app_rules_v1";
-var fbAuth=null,fbDb=null,fbUser=null,fbReady=false,applyingRemote=false,pushT=null,pushRT=null,lastRev=0,lastRRev=0,SID=Math.random().toString(36).slice(2);
 const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0"),W="日一二三四五六";
 const LV=["特休","補休","請假"],OFF="休假";
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 if(!S||!S.months)S=JSON.parse(JSON.stringify(INIT));
 let RULES=null;try{RULES=JSON.parse(localStorage.getItem(RKEY)||"null")}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
-function saveRules(){try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}cloudPushRules()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveRules(){try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}}
 const now=new Date();let cur=now.getFullYear()+"-"+p2(now.getMonth()+1);
 let brush="平安",mode="half",stroke=null,undoS=[],redoS=[],badSet=new Set();
 const siteOf=n=>S.sites.find(s=>s.name===n);
@@ -545,14 +529,11 @@ $("emBody").onchange=e=>{const mn=e.target.dataset&&e.target.dataset.em;
  if(mn!==undefined){S.emMax=S.emMax||{};S.emMax[mn]=Math.max(0,parseInt(e.target.value)||0);save();emScope=true;drawEmpty();return}
  const n=e.target.dataset&&e.target.dataset.eo;if(n===undefined)return;
  const off=new Set(S.emOff||[]);e.target.checked?off.delete(n):off.add(n);S.emOff=[...off];save();drawEmpty()};
-/* ---------- last open（登入後，全協會共用）---------- */
-async function lastOpenRun(db){const K="pbl_last_open",el=$("lastOpen"),now=Date.now(),z=n=>String(n).padStart(2,"0");
+/* ---------- last open（僅本機紀錄）---------- */
+function lastOpenRun(){const K="pbl_last_open",el=$("lastOpen"),now=Date.now(),z=n=>String(n).padStart(2,"0");
  const fmt=t=>{const d=new Date(t);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
- const local=()=>{try{const p=+localStorage.getItem(K);localStorage.setItem(K,now);return p}catch(e){return 0}};
- if(!db){const p=local();el.textContent="last open: "+(p?fmt(p):"首次開啟")+"（僅本機紀錄）";return}
- try{const ref=db.ref("pbl/last_open"),prev=(await ref.once("value")).val();await ref.set(now);
-  el.textContent="last open: "+(prev?fmt(+prev):"首次開啟")}
- catch(e){const p=local();el.textContent="last open: "+(p?fmt(p):"—")+"（雲端連不上，顯示本機紀錄）"}}
+ let p=0;try{p=+localStorage.getItem(K);localStorage.setItem(K,now)}catch(e){}
+ el.textContent="last open: "+(p?fmt(p):"首次開啟")+"（僅本機紀錄）"}
 
 /* ---------- 長按姓名：老師選單 ---------- */
 let mnCur=null;
@@ -585,56 +566,8 @@ $("muDo").onclick=()=>{const M=mon(),sel=[...document.querySelectorAll("#muBody 
  M.staff=M.staff.filter(n=>!sel.includes(n));sel.forEach(n=>delete M.cells[n]);undoS=[];redoS=[];save();render();check();
  $("dlgMu").close();$("msg").textContent=`已刪除 ${sel.length} 位老師`};
 
-/* ---------- 登入與雲端同步（Firebase Auth + Realtime Database）---------- */
-const FB_VER="10.12.2",FB_JS=["app","auth","database"].map(n=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${n}-compat.js`);
-const gMsg=(t,err)=>{const m=$("gMsg");m.className=err?"err":"";m.innerHTML=t};
-const mailOf=u=>u.includes("@")?u:u+"@"+FB_MAIL_DOMAIN;
-const whoName=()=>fbUser?(fbUser.email||"").replace("@"+FB_MAIL_DOMAIN,""):"";
-const setSt=t=>{$("cloudSt").textContent=t};
 function normalizeS(o){if(!o.sites)o.sites=JSON.parse(JSON.stringify(INIT.sites));o.months=o.months||{};
  Object.values(o.months).forEach(m=>{m.staff=m.staff||[];m.cells=m.cells||{};m.notes=m.notes||[]});return o}
-function loadScripts(urls){return urls.reduce((p,u)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>no(new Error("載入失敗 "+u));document.head.appendChild(e)})),Promise.resolve())}
-function cloudPush(){if(!fbReady||applyingRemote)return;setSt("☁ 儲存中…");clearTimeout(pushT);pushT=setTimeout(()=>{pushT=null;pushNow()},700)}
-async function pushNow(){const rev=Date.now();lastRev=rev;
- try{await fbDb.ref("pbl/state").set({json:JSON.stringify(S),rev,by:SID,user:whoName(),at:rev});setSt("☁ 已同步")}catch(e){setSt("⚠ 雲端儲存失敗，請檢查網路");$("msg").textContent="⚠ 雲端儲存失敗："+(e&&e.message||e)}}
-function cloudPushRules(){if(!fbReady||applyingRemote)return;clearTimeout(pushRT);pushRT=setTimeout(()=>{pushRT=null;pushRulesNow()},400)}
-async function pushRulesNow(){const rev=Date.now();lastRRev=rev;
- try{await fbDb.ref("pbl/rules").set({json:JSON.stringify(RULES||null),rev,by:SID,user:whoName()})}catch(e){$("msg").textContent="⚠ 規則檔雲端儲存失敗"}}
-function applyRemote(v,initial){applyingRemote=true;
- try{S=normalizeS(JSON.parse(v.json));lastRev=v.rev;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(!initial){undoS=[];redoS=[];palette();render();check()}}finally{applyingRemote=false}}
-function onLogout(){fbReady=false;fbUser=null;document.body.classList.add("locked");$("gPass").value="";$("gGo").disabled=false;gMsg("")}
-async function onLogin(u){fbUser=u;$("gGo").disabled=true;gMsg("正在載入班表…");
- try{const sref=fbDb.ref("pbl/state"),v=(await sref.once("value")).val();
-  if(v&&v.json)applyRemote(v,true);else{normalizeS(S);await pushNow()}
-  const rv=(await fbDb.ref("pbl/rules").once("value")).val();
-  if(rv&&rv.json){try{RULES=JSON.parse(rv.json);lastRRev=rv.rev;try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}}catch(e){}}
-  else if(RULES)await pushRulesNow();
-  sref.on("value",snap=>{const x=snap.val();if(!x||!x.json||x.by===SID||x.rev===lastRev)return;if(pushT)return;
-   applyRemote(x,false);$("msg").textContent=`${x.user||"其他主管"} 剛更新了班表，已自動同步`;setSt("☁ 已同步")});
-  fbDb.ref("pbl/rules").on("value",snap=>{const x=snap.val();if(!x||!x.json||x.by===SID||x.rev===lastRRev)return;
-   try{RULES=JSON.parse(x.json);lastRRev=x.rev;try{RULES?localStorage.setItem(RKEY,JSON.stringify(RULES)):localStorage.removeItem(RKEY)}catch(e){}check();render()}catch(e){}});
-  fbReady=true;$("who").textContent="（"+whoName()+"）";setSt("☁ 已同步");
-  document.body.classList.remove("locked");palette();render();check();lastOpenRun(fbDb)}
- catch(e){const m=String(e&&e.message||e);
-  try{await fbAuth.signOut()}catch(x){}
-  gMsg(/permission_denied/i.test(m)?"此帳號尚未獲得使用權限，請聯絡管理員。":"載入失敗："+m,true)}
- $("gGo").disabled=false}
-function authMsg(c){return({"auth/invalid-credential":"帳號或密碼錯誤","auth/wrong-password":"帳號或密碼錯誤","auth/user-not-found":"帳號或密碼錯誤","auth/invalid-email":"帳號格式不正確","auth/too-many-requests":"嘗試次數太多，請稍後再試","auth/user-disabled":"此帳號已停用","auth/network-request-failed":"網路連不上，請檢查網路"})[c]||("登入失敗（"+c+"）")}
-$("gShow").onchange=e=>{$("gPass").type=e.target.checked?"text":"password"};
-$("gForm").onsubmit=async e=>{e.preventDefault();if(!fbAuth)return;const u=$("gUser").value.trim(),pw=$("gPass").value;if(!u||!pw){gMsg("請輸入帳號與密碼",true);return}
- $("gGo").disabled=true;gMsg("登入中…");
- try{await fbAuth.signInWithEmailAndPassword(mailOf(u),pw)}catch(err){gMsg(authMsg(err.code),true);$("gGo").disabled=false}};
-$("bOut").onclick=async()=>{if(!confirm("要登出嗎？"))return;
- if(pushT){clearTimeout(pushT);pushT=null;await pushNow()}if(pushRT){clearTimeout(pushRT);pushRT=null;await pushRulesNow()}
- fbReady=false;try{localStorage.removeItem(KEY);localStorage.removeItem(RKEY)}catch(e){}
- try{await fbAuth.signOut()}catch(e){}location.reload()};
-window.addEventListener("beforeunload",()=>{if(pushT){clearTimeout(pushT);pushT=null;pushNow()}});
-function fbBoot(){
- if(!FB_CONFIG.apiKey||!FB_CONFIG.databaseURL){$("gForm").style.display="none";
-  gMsg("<b>尚未設定 Firebase</b><br>請依「Firebase設定步驟.md」，把 apiKey、authDomain、databaseURL、projectId 填到本檔最前面的 FB_CONFIG，再重新開啟。",true);lastOpenRun(null);return}
- (window.firebase?Promise.resolve():loadScripts(FB_JS)).then(()=>{firebase.initializeApp(FB_CONFIG);fbAuth=firebase.auth();fbDb=firebase.database();
-  fbAuth.onAuthStateChanged(u=>u?onLogin(u):onLogout())}).catch(()=>gMsg("無法載入登入元件，請檢查網路後重新整理。",true))}
 /* ---------- 完整資料備份（JSON）---------- */
 document.addEventListener("click",e=>{const id=e.target.id;
  if(id==="bkOut"){const t=new Date(),z=n=>String(n).padStart(2,"0"),a=document.createElement("a");
@@ -642,7 +575,7 @@ document.addEventListener("click",e=>{const id=e.target.id;
  if(id==="bkIn"){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
   f.onchange=()=>{const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){alert("這不是有效的 JSON 檔");return}
    if(!o||typeof o!=="object"||!o.months||!o.sites){alert("檔案內容不是班表資料");return}
-   if(!confirm("匯入會取代目前所有月份與設定"+(fbReady?"（雲端上的資料也會被取代）":"")+"。要繼續嗎？"))return;
+   if(!confirm("匯入會取代目前所有月份與設定。要繼續嗎？"))return;
    S=normalizeS(o);undoS=[];redoS=[];save();palette();render();check();$("msg").textContent="已匯入完整資料"};r.readAsText(f.files[0])};f.click()}});
 
 /* ---------- 備註（畫面上不顯示，只在匯出圖片／列印出現）---------- */
@@ -657,6 +590,6 @@ $("ntBody").onclick=e=>{const d=e.target.dataset&&e.target.dataset.ntd;
  if(d){const M=mon();M.notes=M.notes.filter(x=>x.id!==d);save();render();drawNt();return}
  if(e.target.id==="ntAdd")addNt()};
 $("ntBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ntIn"){e.preventDefault();addNt()}});
-fbBoot();
+lastOpenRun();
 palette();render();check();
 </script></body></html>
